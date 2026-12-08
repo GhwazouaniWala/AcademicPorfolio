@@ -283,7 +283,7 @@
   @keyframes rise-in{from{opacity:0;translate:0 36px}}
 }
 /* sections moved by the camera transitions (motion/index.js): scaled from their centre, kept on their own layer */
-.dolly{transform-origin:50% 40%;will-change:transform,opacity}
+.dolly{transform-origin:50% 40%}.dolly.moving{will-change:transform,opacity}
 @media (max-width:620px){.cvgrid{grid-template-columns:minmax(0,1fr)}.qrcard{order:2;justify-self:center}}
 /* lights off: lamplight on the wall behind the portrait, so the black shirt and curls keep their edge */
 :root[data-theme=dark] #s01 .reveal::before{content:"";position:absolute;inset:-6% -30% 0;z-index:-1;pointer-events:none;

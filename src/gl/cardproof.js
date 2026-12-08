@@ -5,6 +5,7 @@
 // What it shows comes from sys.card.proof (src/data/systems.js). print() draws the fixed parts on the card's front;
 // the rest is 3D, standing on the card. update(p, now): p ∈ [0,1] is how far it has played (the scroll drives it).
 // Positions are in the print's own units (640×896), so print and pieces line up.
+import { t as tr } from '../i18n.js';
 import * as THREE from 'three';
 import { buildPin } from './notes.js';
 import { PW, PHt, TW, TH, T, FH, FB, FM, K, IMG, hexStr, flex } from './cardprint.js';
@@ -45,7 +46,7 @@ function grid(sys, P, U) {
     const [num, done] = v.split('|'), col = hexStr(sys.color);
     text(g, num, 0, 78, `700 84px ${FH}`); const w = g.measureText(num).width;
     text(g, `/${P.of}`, w + 4, 78, `700 44px ${FH}`, '#8a8f98'); g.font = `700 44px ${FH}`; const x = w + 4 + g.measureText(`/${P.of}`).width + 24;
-    text(g, 'valid outputs', x, 44, `600 25px ${FB}`); text(g, done === '1' ? 'after QLoRA' : +num > P.from ? 'fine-tuning…' : 'before QLoRA', x, 76, `500 25px ${FB}`, done === '1' ? col : MUTE);
+    text(g, tr('valid outputs'), x, 44, `600 25px ${FB}`); text(g, done === '1' ? tr('after QLoRA') : +num > P.from ? 'fine-tuning…' : tr('before QLoRA'), x, 76, `500 25px ${FB}`, done === '1' ? col : MUTE);
   });
   group.add(tiles, dots, count.mesh);
   let lastP = -1;
@@ -54,7 +55,7 @@ function grid(sys, P, U) {
     print(g) {
       text(g, P.title, 44, 126, `600 27px ${FB}`);
       g.fillStyle = '#e4e1db'; g.fillRect(44, 612, IMG.w, 2);
-      text(g, P.title2, 44, 648, `600 24px ${FB}`); text(g, `${P.from2} → ${P.to2} of ${P.of2} ${P.unit2}`, TW - 44, 648, `500 22px ${FB}`, hexStr(sys.color), 'right');
+      text(g, P.title2, 44, 648, `600 24px ${FB}`); text(g, `${P.from2} → ${P.to2}${tr(' of ')}${P.of2} ${P.unit2}`, TW - 44, 648, `500 22px ${FB}`, hexStr(sys.color), 'right');
     },
     update(p) {
       if (Math.abs(p - lastP) < 1e-4) return; lastP = p;

@@ -2,6 +2,7 @@
 // Layers, back to front: a polished plate (issuer colour), an aluminium bezel, the issuer logo extruded from its SVG
 // (Simple Icons, public/logos/), and a thin glass lens. Hover tilts the icon toward the pointer, lifts the logo off the
 // plate (parallax) and lights it with a small lamp; a click turns the icon over to its engraved back.
+import { t as tr } from '../../i18n.js';
 import * as THREE from 'three';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { stage } from '../stage.js';
@@ -44,7 +45,7 @@ function shared() {
 function engraving(issuerShort, date, ink) { // the back of the icon: issuer and year, as if engraved
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
   g.textAlign = 'center'; g.fillStyle = ink;
-  g.font = '500 34px "IBM Plex Mono", ui-monospace, monospace'; g.globalAlpha = .7; g.fillText('CERTIFICATE', 256, 178);
+  g.font = '500 34px "IBM Plex Mono", ui-monospace, monospace'; g.globalAlpha = .7; g.fillText(tr('CERTIFICATE'), 256, 178);
   g.globalAlpha = 1; g.font = '700 64px "Inter Tight", Inter, system-ui, sans-serif';
   const words = issuerShort.split(' '); const lines = words.length > 2 ? [words.slice(0, 2).join(' '), words.slice(2).join(' ')] : [issuerShort];
   lines.forEach((l, i) => g.fillText(l, 256, 262 + i * 70));

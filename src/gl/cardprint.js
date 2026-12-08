@@ -1,12 +1,13 @@
 // The project cards: the slab itself, and its printing: the front (the proof and what it was built with) and the back
 // (the real stage diagram, laid out by rank, top to bottom = pipeline order, and lane). Printed on canvases in 640×896 units at K× resolution.
+import { t as tr } from '../i18n.js';
 import * as THREE from 'three';
 import { PHONE } from './support.js';
 
 export const W = 2, H = 2.8, T = .05;            // card size (scene units)
 export const PW = W - .14, PHt = H - .14;        // printed area
 export const TW = 640, TH = 896;                 // drawing units (5:7, like the card)
-export const K = PHONE ? 1.25 : 1.6;                    // print resolution: sharp in the camera's close-ups
+export const K = PHONE ? 1.8 : 1.6;                    // print resolution: sharp in the camera's close-ups
 export const FH = '"Inter Tight", Inter, system-ui, sans-serif', FB = 'Inter, system-ui, sans-serif', FM = '"IBM Plex Mono", ui-monospace, monospace';
 const pad = n => String(n).padStart(2, '0');
 export const hexStr = c => '#' + c.toString(16).padStart(6, '0');
@@ -105,8 +106,8 @@ export function drawBack(b, sys, k) {
   const cur = new Set(k >= 0 ? sys.steps[k].nodes : []), past = new Set(k > 0 ? sys.steps.slice(0, k).flatMap(s => s.nodes) : []);
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   paper(g, '#fcfbf8', '#f1efea');
-  g.font = `500 18px ${FM}`; g.fillStyle = '#8a8f98'; g.fillText('HOW IT WORKS', 44, 70);
-  if (k >= 0) { g.textAlign = 'right'; g.fillStyle = col; g.fillText(`STEP ${pad(k + 1)} / ${pad(sys.steps.length)}`, TW - 44, 70); g.textAlign = 'left'; }
+  g.font = `500 18px ${FM}`; g.fillStyle = '#8a8f98'; g.fillText(tr('HOW IT WORKS'), 44, 70);
+  if (k >= 0) { g.textAlign = 'right'; g.fillStyle = col; g.fillText(`${tr('STEP')} ${pad(k + 1)} / ${pad(sys.steps.length)}`, TW - 44, 70); g.textAlign = 'left'; }
   g.font = `700 36px ${FH}`; g.fillStyle = '#16171a'; g.fillText(sys.name, 44, 114);
   g.fillStyle = '#e2dfd9'; g.fillRect(44, 136, TW - 88, 2);
   sys.ed.forEach(([a, c]) => {

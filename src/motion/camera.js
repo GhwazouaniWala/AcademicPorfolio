@@ -39,7 +39,8 @@ export function initCameraCuts() {
       const sp = target.parentElement && target.parentElement.classList.contains('pin-spacer') ? target.parentElement : null;
       const top = sp ? sp.getBoundingClientRect().top + scrollY - document.querySelector('header').offsetHeight
         : target.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
-      jump(Math.max(0, top));
+      const hh = document.querySelector('header').offsetHeight;
+      jump(id === 'work' ? target.getBoundingClientRect().top + scrollY - hh : id === 'about' ? target.parentElement.getBoundingClientRect().top + scrollY - hh : Math.max(0, top)); // these two hold themselves under the header
       // record the place in the address bar; the hashchange also closes an open teardown
       if (location.hash !== '#' + id) { history.pushState(null, '', '#' + id); dispatchEvent(new HashChangeEvent('hashchange')); }
     }, dir);

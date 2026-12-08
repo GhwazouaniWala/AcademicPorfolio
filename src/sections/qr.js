@@ -1,6 +1,7 @@
 // CV and LinkedIn: a real, scannable QR code of my LinkedIn profile, made of small 3D tiles (a phone camera opens the
 // profile, for someone reading the site on a laptop), next to a button that opens an email asking for the CV, in English or French.
 // (Wala, 8 Dec 2026: the CV is not downloadable, so that Wala chooses who gets it. Never put the PDF back on the site.)
+import { t as tr, LANG } from '../i18n.js';
 import QRCode from 'qrcode';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -36,7 +37,7 @@ export function initQR() {
   copy.addEventListener('click', async () => {
     let ok = true; try { await navigator.clipboard.writeText(MAIL); } catch { ok = false; }
     if (!ok) getSelection().selectAllChildren(copy.previousElementSibling); // the address, selected for them to copy
-    copy.textContent = ok ? 'Copied' : 'Selected'; clearTimeout(back); back = setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
+    copy.textContent = tr(ok ? 'Copied' : 'Selected'); clearTimeout(back); back = setTimeout(() => { copy.textContent = tr('Copy address'); }, 2000);
   });
 
   // the switch's thumb slides under the pressed option
@@ -56,6 +57,7 @@ export function initQR() {
   }
 
   $('cv-ask').href = mailto(lang);
+  setLang(LANG); // a page in French asks for the CV in French
   if (GL_OK) import('../gl/views/qrkeys.js').then(({ createQRKeys }) => { keys = createQRKeys($('qrview'), code.modules); });
   seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.lang); });
 

@@ -1,4 +1,5 @@
 // Teardown state, router and replay. Renderers (Three.js or SVG) only draw what this module tells them.
+import { t as tr } from '../i18n.js';
 import { SYSTEMS } from '../data/systems.js';
 import { prefs } from '../prefs.js';
 import { createSvg } from './svg.js';
@@ -9,7 +10,7 @@ import { jump } from '../motion/smooth.js';
 
 const $ = id => document.getElementById(id);
 const DEV = import.meta.env.DEV; // open questions and empty slots show in dev only
-const RUN = 'Watch it run';
+const RUN = tr('Watch it run');
 const PATH = /^\/work\/([\w-]+)\/?$/;
 let gl = (() => {
   if (new URLSearchParams(location.search).has('nogl')) return false;
@@ -69,7 +70,7 @@ function select(id) {
   const n = cur.by[id];
   $('parts').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
   const chips = n.tools.filter(t => t !== 'multi-agent').map(t => `<span class="chip">${t}</span>`).join('');
-  $('spec').innerHTML = `<dt>${n.name}</dt><dd>${n.what}</dd>${chips ? `<dt>Built with</dt><dd>${chips}</dd>` : ''}`
+  $('spec').innerHTML = `<dt>${n.name}</dt><dd>${n.what}</dd>${chips ? `<dt>${tr('Built with')}</dt><dd>${chips}</dd>` : ''}`
     + (DEV ? '<dt>Why this choice</dt><dd class="slot">from the repo</dd><dt>Evidence</dt><dd class="slot">link to file or commit</dd><dt>Recorded run</dt><dd class="slot">SLOT · trace output</dd>' : '');
   push();
 }
@@ -170,7 +171,7 @@ function steps() {
   const R = Math.max(...cur.st.map(n => n.r)), out = [];
   for (let r = 0; r <= R; r++) {
     const ids = cur.st.filter(n => n.r === r).map(n => n.id);
-    out.push({ hot: ids, say: `${names(ids)}: ${ids.length === 1 ? cur.by[ids[0]].what : 'in parallel.'}` });
+    out.push({ hot: ids, say: `${names(ids)}: ${ids.length === 1 ? cur.by[ids[0]].what : tr('in parallel.')}` });
     const go = cur.ed.filter(e => cur.by[e[0]].r === r);
     if (go.length) out.push({ go });
   }
@@ -183,11 +184,11 @@ function run() {
   T = 1;
   if (!prefs.motion) { // one step per click, no effects
     rStep = (rStep + 1) % hs.length; hot = hs[rStep].hot; pk = [];
-    $('b-run').textContent = rStep === hs.length - 1 ? 'Start again' : 'Next step';
+    $('b-run').textContent = rStep === hs.length - 1 ? tr('Start again') : tr('Next step');
     if (rStep === 0) logClear();
     logLine(`${pad(rStep + 1)}/${total}`, hs[rStep].say || names(hot)); push(); return;
   }
-  cancelAnimationFrame(raf); fxRun('clear'); playing = true; $('b-run').textContent = 'Stop'; logClear();
+  cancelAnimationFrame(raf); fxRun('clear'); playing = true; $('b-run').textContent = tr('Stop'); logClear();
   let i = -1, t0 = 0, n = 0;
   const dur = s => Math.max(s.hot ? 1500 : 700, FXDUR[s.fx] || 0);
   const enter = s => { if (s.fx) fxRun(s.fx); if (s.hot) { hot = s.hot; pk = []; logLine(`${pad(++n)}/${total}`, s.say || names(s.hot)); } else hot = []; };
@@ -195,7 +196,7 @@ function run() {
     if (!playing || !cur) return;
     if (i < 0 || now - t0 >= dur(list[i])) {
       i++; t0 = now;
-      if (i >= list.length) { stopRun(false); push(); logLine('done', 'Run complete.'); return; }
+      if (i >= list.length) { stopRun(false); push(); logLine(tr('done'), tr('Run complete.')); return; }
       enter(list[i]);
     }
     const s = list[i];
@@ -211,7 +212,7 @@ async function ride() {
   stopRun(true); T = 1; push();
   $('b-ride').disabled = true; logClear();
   const layers = pad(Math.max(...cur.st.map(n => n.r)) + 1);
-  await renderer.ride(r => { const ids = cur.st.filter(n => n.r === r).map(n => n.id); hot = ids; push(); logLine(`${pad(r + 1)}/${layers}`, `${names(ids)}: ${ids.length === 1 ? cur.by[ids[0]].what : 'in parallel.'}`); });
+  await renderer.ride(r => { const ids = cur.st.filter(n => n.r === r).map(n => n.id); hot = ids; push(); logLine(`${pad(r + 1)}/${layers}`, `${names(ids)}: ${ids.length === 1 ? cur.by[ids[0]].what : tr('in parallel.')}`); });
   hot = []; push(); $('b-ride').disabled = false;
 }
 

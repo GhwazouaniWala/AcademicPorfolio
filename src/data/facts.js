@@ -1,9 +1,10 @@
+import { deep } from '../i18n.js';
 // Lists rendered by JS. Source: fact bank (11 Nov 2026). Nothing here may go beyond it.
 // Experience and education (academic path and internships only: Wala, 1 Dec 2026). What recruiters look for first comes
 // first; the last row is the PFE itself, still open. [what, when, 'where · detail', open?, the project it produced]
 export const REVISIONS = [
-  ['Internship', 'Jun – Aug 2026', 'Wevioo · AI engineering intern. Sole AI engineer on Solace, from model choice to deployment.', false, 'solace'],
-  ['Internship', 'Jul – Aug 2025', 'Wevioo · Software engineering intern. Built MeetSummary alone, from sign-in to finished summary.', false, 'meet'],
+  ['Internship', 'Jun – Aug 2026', 'Wevioo · AI engineering intern. Built the AI behind Solace, from model choice to deployment.', false, 'solace'],
+  ['Internship', 'Jul – Aug 2025', 'Wevioo · Software engineering intern. Built MeetSummary, from sign-in to finished summary.', false, 'meet'],
   ['Education', '2024 – 2027', 'ESPRIT, Tunis · Engineering degree in Computer Science, Data Science track. EUR-ACE accredited.'],
   ['Education', '2022 – 2024', 'IPEI Bizerte · Preparatory cycle in maths and physics.'],
   ['Next', 'Jan 2027', 'Your team · This page is still blank. Six months to write it.', true],
@@ -28,3 +29,4 @@ export const CERTIFICATES = [
   { title: 'Building AI Agents with Multimodal Models', issuer: 'NVIDIA Deep Learning Institute', date: 'Jan 2025' },
   { title: 'Generative AI with Diffusion Models', issuer: 'NVIDIA Deep Learning Institute', date: '' },
 ];
+[REVISIONS, MODELS, CERTIFICATES].forEach(deep); // into French, when that is the page's language

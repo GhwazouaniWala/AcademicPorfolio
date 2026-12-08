@@ -1,7 +1,9 @@
+import { t, translatePage, initLang } from './i18n.js';
 import './styles/base.css';
 import './styles/motion.css';
 import './styles/sections.css';
 import './styles/walls.css';
+import './styles/about.css';
 import { initWalls } from './walls.js';
 import { prefs } from './prefs.js';
 import { renderReel, renderTables, renderWhere, splitHeadings, initSignoff } from './sections/content.js';
@@ -12,6 +14,7 @@ import { initPegboard } from './sections/pegboard.js';
 import { initWaveform } from './sections/waveform.js';
 import { initModels } from './sections/models.js';
 import { initMore } from './sections/more.js';
+import { initAbout } from './sections/about.js';
 import { initRoles } from './sections/roles.js';
 import { createDeckController } from './sections/deck.js';
 import { initTeardown } from './teardown/state.js';
@@ -19,7 +22,7 @@ import { initMotion } from './motion/index.js';
 import { initHero } from './hero/loader.js';
 import { initNotes } from './motion/notes.js';
 import { initCameraCuts } from './motion/camera.js';
-import { initSmoothScroll } from './motion/smooth.js';
+import { initSmoothScroll, jump } from './motion/smooth.js';
 import { initCord } from './motion/cord.js';
 import { GL_OK } from './gl/support.js';
 import { sound } from './sound.js';
@@ -30,6 +33,7 @@ if (!import.meta.env.DEV) document.querySelectorAll('.dev-only').forEach(el => e
 // the header's height, so the full-screen project scene fits exactly below it
 const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
 setHH(); new ResizeObserver(setHH).observe(document.querySelector('header'));
+translatePage();    // before anything reads or splits the page's text
 initWalls();        // dark mode's painted walls, behind everything
 initSmoothScroll(); // Lenis momentum scrolling, synced with GSAP
 // the depth world behind the page: the camera flies through it as you scroll (loaded after the page is up)
@@ -49,6 +53,7 @@ initWaveform();
 const chapters = createDeckController();
 initMore();
 initRoles();
+initAbout();
 
 initNotes();      // pinned paper swings (after the pegboard and chapters have rendered their notes)
 
@@ -62,12 +67,13 @@ sb.addEventListener('click', () => { sound.set(!sound.on); sb.setAttribute('aria
 
 // touch screens keep page scroll over the 3D stage, so turning is mouse-only
 if (matchMedia('(pointer:coarse)').matches) {
-  document.querySelector('#teardown .hint').textContent = 'Tap a layer or a row';
-  ['more-hint', 'roles-hint'].forEach(id => { document.getElementById(id).textContent = 'Tap one'; });
+  document.querySelector('#teardown .hint').textContent = t('Tap a layer or a row');
+  ['more-hint', 'roles-hint'].forEach(id => { document.getElementById(id).textContent = t('Tap one'); });
 }
 
 initTeardown();
 initMotion(chapters);
 initCameraCuts();   // in-page links move like a camera (View Transitions)
 initHero();
+initLang(jump);   // the EN / FR switch
 initCord();       // the pull-cord light switch (dark mode)

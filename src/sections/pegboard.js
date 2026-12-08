@@ -1,22 +1,20 @@
-// Pegboard: every tool hangs on the board; pointing at a project lifts the tools it uses.
+// Pegboard: every field and tool hangs on the board; pointing at a project lifts the tools it uses.
+import { t as tr } from '../i18n.js';
 import { SYSTEMS } from '../data/systems.js';
+import { skillUses } from '../data/fields.js';
 import { openStage } from '../teardown/state.js';
 
 const $ = id => document.getElementById(id);
 
 export function initPegboard() {
-  const uses = {}; // tool → [[system, stage|null]]
-  SYSTEMS.forEach(s => {
-    s.st.forEach(n => n.tools.forEach(t => (uses[t] ??= []).push([s, n])));
-    if (s.st.length) s.tools.forEach(t => (uses[t] ??= []).push([s, null]));
-  });
-  const tools = Object.keys(uses).sort((a, b) => a.localeCompare(b));
+  const skills = skillUses(), uses = Object.fromEntries(skills.map(k => [k.name, k.uses]));
   const projs = SYSTEMS.filter(s => s.st.length);
-
-  $('pegboard').innerHTML = tools.map(t => {
-    const by = [...new Set(uses[t].map(([s]) => s.id))];
-    return `<button type="button" class="tool" data-tool="${t}" data-p="${by.join(' ')}" title="Used in ${uses[t].map(([s]) => s.name).filter((v, i, a) => a.indexOf(v) === i).join(', ')}"><b class="peg" aria-hidden="true"></b>${t}${by.length > 1 ? `<small>×${by.length}</small>` : ''}</button>`;
-  }).join('');
+  const tag = ({ name, uses, field }) => {
+    const by = [...new Set(uses.map(([s]) => s))];
+    return `<button type="button" class="tool${field ? ' field' : ''}" data-tool="${name}" data-p="${by.map(s => s.id).join(' ')}" title="${tr('Used in')} ${by.map(s => s.name).join(', ')}"><b class="peg" aria-hidden="true"></b>${name}${by.length > 1 ? `<small>×${by.length}</small>` : ''}</button>`;
+  };
+  // the fields hang in the top row, the tools under them
+  $('pegboard').innerHTML = skills.filter(k => k.field).map(tag).join('') + '<span class="peg-rail" aria-hidden="true"></span>' + skills.filter(k => !k.field).map(tag).join('');
   $('peg-projects').innerHTML = projs.map(s => `<button type="button" data-p="${s.id}" aria-pressed="false">${s.name}</button>`).join('');
 
   const board = $('pegboard');

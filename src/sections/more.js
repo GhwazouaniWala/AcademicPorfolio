@@ -2,6 +2,7 @@
 // keyboard) holds up a pinned photo print of that project, which swings from its pin as it follows the pointer; going
 // from row to row, the picture inside slides to the next. On touch screens the picture sits in the row instead.
 // The pictures are real: a capture of the app, the project's own steps, or its measured number.
+import { t as tr } from '../i18n.js';
 import { SYSTEMS, DECK } from '../data/systems.js';
 import { openStage, nav } from '../teardown/state.js';
 import { prefs } from '../prefs.js';
@@ -17,15 +18,15 @@ function steps(s) {
   const at = n => { const pair = s.st.some(o => o.r === n.r && o !== n); return { x: W / 2 + n.l * 74, y: y0 + n.r * (bh + gap), w: pair ? 136 : 186 }; };
   const lines = s.ed.map(([a, b]) => { const p = at(s.by[a]), q = at(s.by[b]), y1 = p.y + bh, m = (y1 + q.y) / 2; return `<path d="M${p.x} ${y1}C${p.x} ${m} ${q.x} ${m} ${q.x} ${q.y}"/>`; }).join('');
   const boxes = s.st.map(n => { const p = at(n); return `<rect x="${p.x - p.w / 2}" y="${p.y}" width="${p.w}" height="${bh}" rx="8"/><text x="${p.x}" y="${p.y + bh / 2 + .5}">${n.name}</text>`; }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${s.name}, in order: ${s.st.map(n => n.name).join(', ')}">${lines}${boxes}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${s.name}: ${s.st.map(n => n.name).join(', ')}">${lines}${boxes}</svg>`;
 }
 
 function picture(s) {
   const cap = t => `<figcaption>${t}</figcaption>`;
   let v, c;
   if (s.shot) { v = `<img src="${s.shot.src}" width="${s.shot.w}" height="${s.shot.h}" alt="${s.shot.alt}" loading="lazy" decoding="async"${s.shot.w / s.shot.h > 1.8 ? ' class="wide"' : ''}>`; c = s.shot.cap; }
-  else if (s.print !== 'number') { v = steps(s); c = 'How it works, step by step'; }
-  else { const [, n, t] = s.metric.match(/^(\S+)\s+(.*)$/); v = `<p class="pp-num"><b>${n}</b>${t}</p>`; c = 'My module, measured'; }
+  else if (s.print !== 'number') { v = steps(s); c = tr('How it works, step by step'); }
+  else { const [, n, t] = s.metric.match(/^(\S+)\s+(.*)$/); v = `<p class="pp-num"><b>${n}</b>${t}</p>`; c = tr('My module, measured'); }
   return `<figure class="pp-f" style="--pc:${hex(s.color)}"><div class="pp-v">${v}</div>${cap(c)}</figure>`;
 }
 
@@ -37,7 +38,7 @@ export function initMore() {
     return `<li data-i="${i}" style="--pc:${hex(s.color)}"><div class="more-row">
       <a class="more-n" href="/work/${s.id}" data-id="${s.id}"><span>${s.name}</span></a>
       <span class="more-w">${what}<small>${context.charAt(0).toUpperCase() + context.slice(1)}</small></span>
-      <span class="more-m">${s.metric}<span class="more-links"><b aria-hidden="true">Read the case study <i>→</i></b>${s.repo ? `<a href="${s.repo}" target="_blank" rel="noopener" aria-label="${s.name} on GitHub">GitHub ↗</a>` : ''}</span></span>
+      <span class="more-m">${s.metric}<span class="more-links"><b aria-hidden="true">${tr('Read the case study')} <i>→</i></b>${s.repo ? `<a href="${s.repo}" target="_blank" rel="noopener" aria-label="${s.name} on GitHub">GitHub ↗</a>` : ''}</span></span>
     </div><div class="more-thumb">${picture(s)}</div></li>`;
   }).join('');
 

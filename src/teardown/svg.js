@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n.js';
 // Isometric SVG teardown: the fallback when WebGL is missing, lost, or motion is off.
 const NS = 'http://www.w3.org/2000/svg';
 const G = 100, TH = 5, A = 72, C = .866, S = .5, W2 = 55, D2 = 35;
@@ -8,7 +9,7 @@ export function createSvg(stage, { onSelect }) {
   const svg = document.createElementNS(NS, 'svg');
   svg.id = 'tdsvg';
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', "Exploded drawing of the system's stages");
+  svg.setAttribute('aria-label', tr("Exploded drawing of the system's stages"));
   stage.append(svg);
 
   let st = null, sysId = null, AZ = 0, orb = null, moved = false;

@@ -27,5 +27,4 @@ html[data-cut=unsheet]::view-transition-new(root){animation-name:sheet-under;ani
 /* sign-off signature */
 .sig{width:100%;max-width:200px;display:block}.sig path{fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-dasharray:1}
 .mo tr.next td:first-child{animation:pend 1.6s ease-in-out infinite}@keyframes pend{50%{opacity:.3}}
-/* the hero's text drifts up and out as the pinned hero is scrolled past (--fade 0..1, set by motion/index.js) */
-.mo #s01 :is(.eb,h1,.tag,.proof,.mut,.row){opacity:calc(1 - var(--fade,0));translate:0 calc(var(--fade,0) * -70px)}
+

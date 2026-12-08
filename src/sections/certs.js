@@ -1,6 +1,7 @@
 // Certificates as a visionOS-style window: one round 3D icon per certificate (src/gl/views/certicons.js), a label under
 // each, and a segmented control that filters by issuer. Without WebGL the logo sits flat on a coloured plate.
 // Everything shown comes from CERTIFICATES in the fact bank.
+import { t as tr } from '../i18n.js';
 import { CERTIFICATES } from '../data/facts.js';
 import { GL_OK } from '../gl/support.js';
 import { prefs } from '../prefs.js';
@@ -17,13 +18,13 @@ export function initCerts() {
   const grid = $('certgrid'), seg = $('cert-filter');
   const items = CERTIFICATES.map((c, i) => ({ c, i, is: ISSUERS.find(x => x.test.test(c.issuer)) })).filter(x => x.is);
   grid.innerHTML = items.map(({ c, i, is }) => `<li class="cert" data-k="${is.key}">
-    <button type="button" class="cert-icon is-${is.key}" aria-pressed="false" aria-label="Turn over the ${c.title} certificate">
+    <button type="button" class="cert-icon is-${is.key}" aria-pressed="false" aria-label="${c.title}">
       <span class="cert-view" aria-hidden="true"></span><i class="cert-logo" style="--logo:url(${is.logo})" aria-hidden="true"></i></button>
     <h3 class="cert-t">${c.title}</h3><p class="cert-m">${is.short}${c.date ? ' · ' + c.date : ''}</p></li>`).join('');
 
   // filter: All, then each issuer, with counts
   const present = ISSUERS.filter(is => items.some(x => x.is === is)), count = is => items.filter(x => x.is === is).length;
-  seg.innerHTML = `<i class="seg-thumb" aria-hidden="true"></i><button type="button" data-k="all" aria-pressed="true">All <span>${items.length}</span></button>`
+  seg.innerHTML = `<i class="seg-thumb" aria-hidden="true"></i><button type="button" data-k="all" aria-pressed="true">${tr('All')} <span>${items.length}</span></button>`
     + present.map(is => `<button type="button" data-k="${is.key}" aria-pressed="false">${is.name} <span>${count(is)}</span></button>`).join('');
   const thumb = seg.querySelector('.seg-thumb');
   const placeThumb = () => { const b = seg.querySelector('[aria-pressed=true]'); if (!b || !b.offsetWidth) return; thumb.style.width = b.offsetWidth + 'px'; thumb.style.translate = b.offsetLeft + 'px 0'; };

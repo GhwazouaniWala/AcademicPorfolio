@@ -3,6 +3,7 @@
 // in orange). With WebGL the under layer is a field of extruded 3D logos (hero/logos3d.js) and the lens names the tool
 // at its centre; without it, a typographic portrait of the tool names, lit by the photo.
 // A lens follows the pointer and shows the under layer through a CSS mask; on load it sweeps once to show it is there.
+import { t as tr } from '../i18n.js';
 import { SYSTEMS } from '../data/systems.js';
 import { prefs } from '../prefs.js';
 import { GL_OK } from '../gl/support.js';
@@ -53,7 +54,7 @@ export function initReveal(el) {
   const photo = el.querySelector('.rv-photo'), stack = el.querySelector('.rv-stack'), logos = el.querySelector('.rv-logos');
   const label = el.querySelector('.rv-lens span');
   const hint = el.querySelector('.rv-hint');
-  if (hint && matchMedia('(pointer:coarse)').matches) hint.textContent = 'Tap to see my toolkit';
+  if (hint && matchMedia('(pointer:coarse)').matches) hint.textContent = tr('Tap to see my toolkit');
   if (!photo || !stack) return;
   const tools = toolList();
   let layer = null;

@@ -31,8 +31,10 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
 
   /* ---------- renderer, scene ---------- */
   const canvas = document.createElement('canvas'); canvas.className = 'deck-canvas'; canvas.setAttribute('aria-hidden', 'true'); el.prepend(canvas);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: false, depth: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, PHONE ? 1 : 1.25));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: PHONE, stencil: false, depth: PHONE, powerPreference: 'high-performance' });
+  // phones draw straight to the screen, sharp and with smoothed edges (cheap on their chips, where passes are not)
+  let ratio = Math.min(devicePixelRatio, PHONE ? 2 : 1.25); renderer.setPixelRatio(ratio);
+  if (PHONE) renderer.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(roomColor()); scene.fog = new THREE.Fog(roomColor(), 16, 38);
   const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), .03).texture; pmrem.dispose();
   const camera = new THREE.PerspectiveCamera(32, 1, .1, 90);
@@ -41,11 +43,13 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshStandardMaterial({ color: roomColor(), roughness: .95, metalness: 0 }));
   floor.rotation.x = -PI / 2; scene.add(floor);
 
-  const composer = new EffectComposer(renderer, { multisampling: PHONE ? 0 : 2, frameBufferType: THREE.HalfFloatType });
-  composer.addPass(new RenderPass(scene, camera));
+  const composer = PHONE ? null : new EffectComposer(renderer, { multisampling: PHONE ? 0 : 2, frameBufferType: THREE.HalfFloatType });
+  if (composer) composer.addPass(new RenderPass(scene, camera));
   // (no ambient occlusion, depth of field or bloom: the contact shadows and the fog do their job at a fraction of the
   // cost; no chromatic aberration either: it put coloured fringes on the cards' print whenever they moved)
-  composer.addPass(new EffectPass(camera, new VignetteEffect({ offset: .32, darkness: .28 }), new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL })));
+  if (composer) composer.addPass(new EffectPass(camera, new VignetteEffect({ offset: .32, darkness: .28 }), new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL })));
+
+  const draw = dt => composer ? composer.render(dt) : renderer.render(scene, camera);
 
   /* ---------- the cards ---------- */
   const body = cardBody(), sheet = new THREE.PlaneGeometry(PW, PHt, 10, 28);
@@ -94,20 +98,19 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
   function frame(w, h) {
     camera.aspect = w / h; camera.updateProjectionMatrix();
     wide = camera.aspect >= 1.15; tan = 2 * Math.tan(camera.fov * PI / 360);
-    const fill = wide ? .79 : .5;
-    dF = Math.max(H / fill / tan, W / (fill * .92) / (tan * camera.aspect));  // the card standing, filling most of the frame
-    dN = Math.max(1.0 / tan, 1.35 / (tan * camera.aspect));                    // one stage of the diagram, its name large
+    dF = Math.max(H / (wide ? .79 : .45) / tan, W / (wide ? .727 : .86) / (tan * camera.aspect));  // the card standing, filling most of the frame
+    dN = Math.max(1.0 / tan, (wide ? 1.35 : W / .94) / (tan * camera.aspect)); // (phones: the whole width of the card)                   // one stage of the diagram, its name large
     dS = W / (.6 * tan * camera.aspect);                                       // wide screens: the card's width in 60% of the frame
     slots.length = 0;
     // wide: a row behind the standing card, kept to the right so it stays clear of the text
     const mid = wide ? 1 : 0;
-    for (let i = 0; i < N; i++) slots.push(wide ? V(mid + (i - (N - 1) / 2) * 2.3, T / 2, -1.2) : V(((i % 2) - .5) * 2.5, T / 2, -2.4 + Math.floor(i / 2) * 3.2));
+    for (let i = 0; i < N; i++) slots.push(wide ? V(mid + (i - (N - 1) / 2) * 2.3, T / 2, -1.2) : V(i === N - 1 && N % 2 ? 0 : ((i % 2) - .5) * 2.5, T / 2, -2.4 + Math.floor(i / 2) * 3.2));
     // bird's-eye: high over the table, every card in view, under the section's title
     const rowW = wide ? N * 2.3 + 1.4 : 5.6, rowD = wide ? 4.3 : 8.4, d = Math.max(rowD * 1.3 / tan, rowW * 1.12 / (tan * camera.aspect));
     bird.tgt.set(wide ? mid - .06 * d * tan * camera.aspect : 0, 0, (wide ? -1.2 : -.8) - d * tan * (wide ? .12 : .1));
     bird.pos.copy(V(0, .92, .4).normalize().multiplyScalar(d)).add(bird.tgt);
     // wide screens: the standing card sits right of centre, leaving the left of the frame to the text
-    off.set(wide ? -Math.min(1.3, dF * tan * camera.aspect * .19) : 0, wide ? -.1 : -.12, 0);
+    off.set(wide ? -Math.min(1.3, dF * tan * camera.aspect * .19) : 0, wide ? -.1 : .06, 0);
     dirty = true;
   }
 
@@ -138,7 +141,11 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
     } else if (j === S.b) { // getting up, from behind, while the one before lies down
       const u = S.a < 0 ? S.t : clamp((S.t - .14) / .86), e = smooth(u);
       place(cd, e, mix(cd.yaw, 0, e) - Math.sin(PI * e) * .45, -PI / 2 * (1 - smooth(clamp(u / .92))), .3, .2, .45);
-    } else { g.position.copy(slots[j]); flat(cd, g.quaternion); cd.lift = 0; }
+    } else {
+      g.position.copy(slots[j]); flat(cd, g.quaternion); cd.lift = 0;
+      const a = 1 - smooth(clamp((arrived - j * .16) / (1 - (N - 1) * .16))); // dealt onto the table as the scene slides in
+      if (a > 0 && S.table) { g.position.y += a * 3.2; g.position.z -= a * 2; g.position.x += a * (1.5 + j * .5); g.quaternion.premultiply(qa.setFromAxisAngle(Y, -a * 1.6)); }
+    }
   }
   // a jump (buttons, dots): every card goes straight from wherever it is to where it should be
   function poseTrip(cd, tr) {
@@ -198,7 +205,7 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
   const gPos = V(), gTgt = V(), tA = V(), pA = V(), tB = V(), pB = V(), rel = V();
   function frontShot(push, outT, outP) { outT.copy(P).add(off); outP.copy(outT).add(rel.set(0, .3, dF * (1 - .06 * push))); }
   // one step on the diagram: frame its group of stages. Wide screens keep the whole card width in view, right of centre
-  // and clear of the text, so moving between steps is a calm pan up or down; phones centre on the group itself.
+  // and clear of the text, so moving between steps is a calm pan up or down; phones keep the whole card width too, centred.
   // Measured on the card standing still (not its float or lean), so the camera never wobbles with it.
   function stepShot(cd, k, outT, outP) {
     const s = cd.sys.steps[Math.max(0, Math.min(cd.sys.steps.length - 1, k))];
@@ -206,7 +213,7 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
     s.nodes.forEach(id => { const o = cd.back.by[id]; if (!o) return; x0 = Math.min(x0, o.x - o.w / 2); x1 = Math.max(x1, o.x + o.w / 2); y0 = Math.min(y0, o.y - o.h / 2); y1 = Math.max(y1, o.y + o.h / 2); });
     const gw = (x1 - x0) / TW * PW, gh = (y1 - y0) / TH * PHt, gy = (.5 - (y0 + y1) / 2 / TH) * PHt;
     const d = Math.min(dF, Math.max(wide ? dS : dN, gh / ((wide ? .6 : .4) * tan), gw / ((wide ? .5 : .86) * tan * camera.aspect)));
-    outT.set(P.x + (wide ? -d * tan * camera.aspect * .16 : ((x0 + x1) / 2 / TW - .5) * PW), P.y + gy, P.z + T / 2);
+    outT.set(P.x + (wide ? -d * tan * camera.aspect * .16 : 0), P.y + gy + (wide ? 0 : d * tan * .07), P.z + T / 2); // phones: lower, clear of the text above
     outP.copy(outT); outP.y += .12 * d / dN; outP.z += d;
   }
   function holdShot(i, c, outT, outP) {
@@ -224,7 +231,7 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
   }
   function shot(S) {
     over = 0;
-    if (S.table) { gTgt.copy(bird.tgt); gPos.copy(bird.pos); over = 1; return; }
+    if (S.table) { gTgt.copy(bird.tgt); gPos.copy(bird.pos).addScaledVector(rel.subVectors(bird.pos, bird.tgt), .22 * (1 - smooth(arrived))); over = 1; return; }
     if (S.i != null) { holdShot(S.i, S.c, gTgt, gPos); return; }
     const up = S.a < 0 && !S.trip, down = S.b < 0 || S.b >= N, e = smooth(S.t);
     if (S.trip) { tA.copy(S.t0); pA.copy(S.p0); over = S.o0 * (1 - e); }
@@ -246,6 +253,7 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
   el.addEventListener('pointermove', onMove); el.addEventListener('pointerleave', onLeave); el.addEventListener('click', onClick);
 
   /* ---------- the clock ---------- */
+  let arrived = 1, slow = 0, seen = 0;
   let tgt = 0, cur = 0, vel = 0, snap = true, direct = false, trip = null, upCard = -1, over = 0, now = 0, dirty = true;
   const cardOf = x => x < 0 ? -1 : x >= N ? N : Math.floor(x);
   // a jump to another card (a button, a dot, a long drag): no playing through everything in between; every card goes
@@ -286,7 +294,9 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
     // lights off: so do the table and the haze
     const at = over > .5 ? null : i >= 0 && i < N ? systems[S.t > .5 && S.b != null ? Math.min(N - 1, Math.max(0, S.b)) : Math.max(0, Math.min(N - 1, i))].id : null;
     colB.set(roomColor(at)); const q = dt && painted ? Math.min(1, dt * 3.5) : 1; painted = true;
-    [scene.background, scene.fog.color, floor.material.color].forEach(c => c.lerp(colB, q));
+    [scene.background, scene.fog.color].forEach(c => c.lerp(colB, q));
+    if (!theme.dark) colB.multiplyScalar(.6); // the lamps lift the table: start it darker, so it comes out the colour of the wall
+    floor.material.color.lerp(colB, q);
     if (onState) { // the text follows the picture
       if (trip) trip.t < .5 ? onState(trip.hud, trip.hudC) : onState(trip.b, trip.b >= 0 && trip.b < N ? PH.in : 0);
       else { const x = cur + LEAD, i = cardOf(x); onState(i, i === cardOf(cur) ? cur - Math.floor(cur) : 0); }
@@ -299,13 +309,20 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
     raf = 0;
     if (!visible || document.hidden) { last = 0; return; }
     const dt = last ? Math.min(.05, (ms - last) / 1000) : 0; last = ms;
+    // a device that can't keep up gets a slightly lower resolution, a step at a time, instead of a stutter
+    if (dt && prefs.motion) {
+      slow += dt; if (++seen === 50) {
+        if (slow / seen > .024 && ratio > (PHONE ? 1.5 : 1)) { ratio = Math.max(PHONE ? 1.5 : 1, ratio - .25); renderer.setPixelRatio(ratio); if (composer) composer.setSize(el.clientWidth, el.clientHeight); }
+        slow = seen = 0;
+      }
+    } else slow = seen = 0;
     const live = prefs.motion;
-    if (live || dirty) { update(live ? dt : 0, ms / 1000); composer.render(live ? dt : 0); dirty = false; }
+    if (live || dirty) { update(live ? dt : 0, ms / 1000); draw(live ? dt : 0); dirty = false; }
     if (live) loop();
   }
   const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !visible) snap = true; visible = e.isIntersecting; if (!visible) cards.forEach(cd => film(cd, false)); last = 0; loop(); }, { rootMargin: '120px 0px' });
   io.observe(el);
-  const ro = new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); composer.setSize(w, h); frame(w, h); snap = true; loop(); });
+  const ro = new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); if (composer) composer.setSize(w, h); frame(w, h); snap = true; loop(); });
   ro.observe(el);
   document.addEventListener('visibilitychange', loop);
   prefs.on(() => { dirty = true; last = 0; loop(); });
@@ -315,10 +332,11 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
   frame(Math.max(1, el.clientWidth), Math.max(1, el.clientHeight)); reprint();
   // warm up: draw everything once, unseen, so no piece has to be prepared the first time it appears mid-scroll
   update(0, 0); const hidden = []; scene.traverse(o => { if (!o.visible) { hidden.push(o); o.visible = true; } o.userData.fc = o.frustumCulled; o.frustumCulled = false; });
-  composer.render(0); scene.traverse(o => { o.frustumCulled = o.userData.fc; }); hidden.forEach(o => { o.visible = false; }); snap = true;
+  draw(0); scene.traverse(o => { o.frustumCulled = o.userData.fc; }); hidden.forEach(o => { o.visible = false; }); snap = true;
 
   return {
     set(x) { tgt = x; dirty = true; loop(); },
+    arrive(a) { arrived = a; dirty = true; loop(); },
     /** the next set() may land on another card: go straight to it */
     direct() { direct = true; },
     dispose() {
@@ -326,7 +344,7 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
       el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerleave', onLeave); el.removeEventListener('click', onClick);
       scene.traverse(o => { if (o.geometry && !o.geometry.userData.cached) o.geometry.dispose(); });
       cards.forEach(cd => { film(cd, false); cd.front.tex.dispose(); cd.back.tex.dispose(); cd.fm.dispose(); cd.bm.dispose(); });
-      composer.dispose(); renderer.dispose(); canvas.remove();
+      if (composer) composer.dispose(); renderer.dispose(); canvas.remove();
     },
   };
 }

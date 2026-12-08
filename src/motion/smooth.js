@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 export let lenis = null;
 
 function start() {
-  lenis = new Lenis({ lerp: .085, wheelMultiplier: 1, smoothWheel: true, syncTouch: false, anchors: false });
+  lenis = new Lenis({ lerp: .1, wheelMultiplier: 1, smoothWheel: true, syncTouch: false, anchors: false });
   lenis.on('scroll', ScrollTrigger.update);
 }
 function stop() { if (lenis) { lenis.destroy(); lenis = null; } }

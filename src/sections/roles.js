@@ -1,6 +1,7 @@
 // The roles I'm looking for: one name badge each, hanging from a rail on a lanyard. The badges drop in, swing as the page
 // scrolls (motion/notes.js) and turn over when pressed: the front says the role, the back says what proves it, with links.
 // With motion off they hang still and turn over at once.
+import { t as tr } from '../i18n.js';
 import { ROLES } from '../data/stories.js';
 import { openStage, nav } from '../teardown/state.js';
 import { swingNote } from '../motion/notes.js';
@@ -22,15 +23,15 @@ export function initRoles() {
   ul.innerHTML = ROLES.map((r, i) => `<li class="badge" style="--bc:${r.color}"><div class="bd-drop">
     <i class="bd-strap" aria-hidden="true"></i><i class="bd-clip" aria-hidden="true"></i>
     <div class="bd-card">
-      <button type="button" class="bd-face bd-front" aria-label="${r.title}: ${r.line}. Turn over to see the proof">
+      <button type="button" class="bd-face bd-front" aria-label="${r.title}: ${r.line}. ${tr('Turn over to see the proof')}">
         <span class="bd-art"><svg viewBox="0 0 120 80" aria-hidden="true">${ART[r.id]}</svg></span>
-        <span class="bd-no">${r.best ? 'Best match' : `${pad(i + 1)} / ${pad(ROLES.length)}`}</span>
+        <span class="bd-no">${r.best ? tr('Best match') : `${pad(i + 1)} / ${pad(ROLES.length)}`}</span>
         <strong>${r.title}</strong><span class="bd-line">${r.line}</span>
-        <span class="bd-turn">See the proof <i aria-hidden="true">↻</i></span>
+        <span class="bd-turn">${tr('See the proof')} <i aria-hidden="true">↻</i></span>
       </button>
       <div class="bd-face bd-back" inert><b>${r.title}</b>
         <ul>${r.proof.map(([who, what, to]) => `<li><a href="${to[0] === '#' ? to : '/work/' + to}"${to[0] === '#' ? '' : ` data-id="${to}"`}>${who}</a>${what}</li>`).join('')}</ul>
-        <button type="button" class="bd-turn">Turn back <i aria-hidden="true">↻</i></button>
+        <button type="button" class="bd-turn">${tr('Turn back')} <i aria-hidden="true">↻</i></button>
       </div>
     </div></div></li>`).join('');
 

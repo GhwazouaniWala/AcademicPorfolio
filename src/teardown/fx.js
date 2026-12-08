@@ -1,3 +1,4 @@
+import { t as tr, LANG } from '../i18n.js';
 // Per-project effects for "Run the flow" (3D only). Each one shows a documented behaviour from the fact bank.
 // Materials: LED light (orange), glass, ceramic, paper. Everything created here is removed by play('clear').
 export function createFx(ctx) {
@@ -55,14 +56,14 @@ export function createFx(ctx) {
     },
     /* AutoPilot: every agent's 7-step loop lights up segment by segment */
     loop() {
-      const steps = ['observe', 'analyze', 'decide', 'dry-run', 'act', 'verify', 'remember'], on = led(), off = ceramic(0xd9dce2);
+      const steps = LANG === 'fr' ? ['observer', 'analyser', 'décider', 'simuler', 'agir', 'vérifier', 'mémoriser'] : ['observe', 'analyze', 'decide', 'dry-run', 'act', 'verify', 'remember'], on = led(), off = ceramic(0xd9dce2);
       const rings = ['setup', 'reviewer', 'checker', 'trainer', 'deployer', 'monitor'].map(id => {
         const g = new THREE.Group();
         const segs = steps.map((_, k) => { const m = new THREE.Mesh(new THREE.TorusGeometry(.46, .016, 8, 16, (2 * Math.PI / 7) * .82), off); m.rotation.set(Math.PI / 2, 0, k * 2 * Math.PI / 7); g.add(m); return m; });
         keep(g); onFrame(() => g.position.set(P(id).x, P(id).y + .02, 0)); return segs;
       });
       objs.push({ traverse: f => { f({ material: on }); f({ material: off }); } }); // dispose shared ring materials
-      const label = tag('observe', v => v.set(P('monitor').x, P('monitor').y + .8, 0), 'hot'), t = tl();
+      const label = tag(steps[0], v => v.set(P('monitor').x, P('monitor').y + .8, 0), 'hot'), t = tl();
       for (let k = 0; k < 14; k++) t.call(() => { const s = k % 7; label.textContent = steps[s]; rings.forEach(segs => segs.forEach((m, j) => { m.material = j === s ? on : off; })); }, null, k * .24);
       t.call(() => { label.remove(); rings.forEach(segs => segs.forEach(m => { m.material = off; })); }, null, 14 * .24 + .2);
     },
@@ -74,13 +75,13 @@ export function createFx(ctx) {
         onFrame(() => { const a = P('board'), z = P(id), A = V(a.x, a.y + .62, 0), Z = V(z.x, z.y + .42, 0); span(b, A, A.clone().lerp(Z, o.k)); });
         t.to(o, { k: 1, duration: .5, ease: 'power2.out' }, i * .08);
       });
-      t.call(() => tag('wakes exactly the recipients', v => v.set(P('board').x, P('board').y + .9, 0), 'hot'), null, .4);
+      t.call(() => tag(tr('wakes exactly the recipients'), v => v.set(P('board').x, P('board').y + .9, 0), 'hot'), null, .4);
     },
     /* AutoPilot Deployer: traffic flows shadow → 10% → 50% → human → 100% */
     canary() {
-      const phases = [['shadow', 0], ['10%', .1], ['50%', .5], ['human', .5], ['100%', 1]];
+      const phases = [['shadow', 0], ['10%', .1], ['50%', .5], [LANG === 'fr' ? 'humain' : 'human', .5], ['100%', 1]];
       let share = 0, acc = 0; const live = [];
-      const label = tag('shadow', v => v.set(P('deployer').x, P('deployer').y + .6, 0), 'hot');
+      const label = tag(phases[0][0], v => v.set(P('deployer').x, P('deployer').y + .6, 0), 'hot');
       onFrame(dt => {
         acc += dt;
         if (acc > .09 && live.length < 40) { acc = 0; const isNew = Math.random() < share, m = keep(isNew ? orb(.024) : new THREE.Mesh(new THREE.SphereGeometry(.024, 12, 8), ceramic(0x8a8f98))); m.userData = { k: 0, branch: isNew ? 1 : -1 }; live.push(m); }
@@ -92,7 +93,7 @@ export function createFx(ctx) {
       });
       const t = tl();
       phases.forEach(([name, s], i) => t.call(() => { label.textContent = name; share = s; }, null, i));
-      t.call(() => { label.textContent = 'automatic rollback ready'; }, null, phases.length);
+      t.call(() => { label.textContent = tr('automatic rollback ready'); }, null, phases.length);
     },
     /* Solace: three independent glass channels leave the input */
     channels() {

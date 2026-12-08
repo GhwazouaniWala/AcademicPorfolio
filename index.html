@@ -21,15 +21,18 @@
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text facts">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#F3F2EF">
+<meta name="theme-color" content="#E8E2D7">
 <!-- theme before the first paint (no flash): the visitor's last choice, else the OS setting -->
 <script>try{var t=localStorage.getItem('theme');t=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;if(t==='dark')document.querySelector('meta[name=theme-color]').content='#0F2C23'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<!-- the language, before the first paint: ?lang=fr (a link to send), else the visitor's last choice, else English (src/i18n.js) -->
+<script>try{var l=new URLSearchParams(location.search).get('lang');if(l==='fr'||l==='en')localStorage.setItem('lang',l);l=l||localStorage.getItem('lang');if(l==='fr'){document.documentElement.lang='fr';document.documentElement.classList.add('tr-wait')}}catch(e){}</script>
+<style>.tr-wait body{visibility:hidden;animation:tr-show 0s 4s forwards}@keyframes tr-show{to{visibility:visible}}</style>
 </head>
 <body>
 <header>
   <a class="eb" id="brand" href="#s01" style="text-decoration:none">WG</a><i id="prog"></i>
-  <nav aria-label="Sections"><a href="#work">Work</a><a href="#skills">Skills</a><a href="#roles">Roles</a><a href="#revs">Experience</a><a href="#cv">CV</a><a href="#signoff">Contact</a></nav>
-  <div class="row"><button id="motion" class="sw" type="button" aria-pressed="true" title="Motion"><i aria-hidden="true"></i><span>Motion</span></button><button id="sound" class="sw" type="button" aria-pressed="false" title="Sound"><i aria-hidden="true"></i><span>Sound</span></button><a class="btn go" href="#signoff">Available Jan 2027</a></div>
+  <nav aria-label="Sections"><a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#roles">Roles</a><a href="#revs">Experience</a><a href="#cv">CV</a><a href="#signoff">Contact</a></nav>
+  <div class="row"><button id="motion" class="sw" type="button" aria-pressed="true" title="Motion"><i aria-hidden="true"></i><span>Motion</span></button><button id="sound" class="sw" type="button" aria-pressed="false" title="Sound"><i aria-hidden="true"></i><span>Sound</span></button><button id="lang" type="button"></button><a class="btn go" href="#signoff"><span class="h-long">Available </span><span>Jan 2027</span></a></div>
   <!-- the light switch: a pull cord hanging from the header (src/motion/cord.js) -->
   <button id="cord" class="cord" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Pull for the lights"><span class="cord-chain"></span><span class="cord-knob"></span></button>
 </header>
@@ -56,6 +59,20 @@
       <div class="row"><a class="btn go" href="#work">See what I’ve built</a><a class="btn" href="#signoff">Get in touch</a></div>
     </div>
   </section>
+
+  <!-- ABOUT · what Wala does: one statement and four areas of expertise (src/sections/about.js).
+       The wrapper lets the project scene slide up over it (styles/about.css). -->
+  <div class="about-run">
+  <section id="about" class="sheet" aria-labelledby="ab-h">
+    <div class="ab-in">
+      <div class="ab-head"><h2 id="ab-h">What I do</h2>
+        <ol class="ab-path"><li><b>IPEI Bizerte</b>Maths and physics</li><li><b>ESPRIT, Tunis</b>Data science</li><li><b>Your team</b>January 2027</li></ol></div>
+      <p id="ab-say">I design and build AI systems, from the first idea to deployment.</p>
+      <ul id="ab-areas"></ul>
+      <div class="ab-tools"><h4>Tools I work with</h4><div class="ab-belt"><ul id="ab-worked"></ul></div></div>
+    </div>
+  </section>
+  </div>
 
   <!-- WORK · full screen: a cinematic 3D scene of the project cards (src/gl/views/deck.js, own renderer + effects)
        with the HUD laid over it (src/sections/deck.js). The card list is the no-WebGL fallback. -->
@@ -141,7 +158,7 @@
   <!-- SHEET 05 · where used (generated from SYSTEMS tools) -->
   <section id="skills" class="sheet" aria-labelledby="k-h">
     <div class="sh"><h2 id="k-h">Every skill, with proof</h2><span class="eb">Point at a project</span></div>
-    <p class="mut">No self-rated skill bars here. Choose a project to see the tools behind it, or a tool to see exactly where I used it.</p>
+    <p class="mut">No self-rated skill bars here. Choose a project to see the skills behind it, or a skill to see exactly where I used it.</p>
     <div class="peg-projects row" id="peg-projects" role="group" aria-label="Projects"></div>
     <div class="pegwrap"><div class="pegboard" id="pegboard"></div></div>
     <details id="wtable"><summary class="eb">Show as a table</summary><div class="tw"><table><thead><tr><th>Skill</th><th>Used in</th></tr></thead><tbody id="where"></tbody></table></div></details>
@@ -189,7 +206,7 @@
         <p>Hiring? Tell me who you are and what the role is, and I’ll send you my CV myself, in English or French. Prefer LinkedIn? Point your phone at the code.</p>
         <div class="seg" role="group" aria-label="CV language"><i class="seg-thumb" aria-hidden="true"></i><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="fr" aria-pressed="false">Français</button></div>
         <div class="row"><a class="btn go" id="cv-ask" href="mailto:walaghazouani.work@gmail.com?subject=CV%20request">Request my CV</a><a class="btn" href="https://www.linkedin.com/in/ghazouani-wala-eddine/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
-        <p class="mut cv-mail">No email app? <span>walaghazouani.work@gmail.com</span> <button type="button" id="cv-copy">Copy</button></p>
+        <p class="mut cv-mail">No email app? <span>walaghazouani.work@gmail.com</span> <button type="button" id="cv-copy">Copy address</button></p>
       </div>
     </div>
   </section>

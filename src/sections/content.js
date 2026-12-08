@@ -1,4 +1,6 @@
 // Content renderers: everything here runs with or without motion.
+import { skillUses } from '../data/fields.js';
+import { t as tr } from '../i18n.js';
 import { SYSTEMS, DECK } from '../data/systems.js';
 import { REVISIONS, MODELS, CERTIFICATES } from '../data/facts.js';
 import { openStage } from '../teardown/state.js';
@@ -10,7 +12,7 @@ const lams = k => Array.from({ length: k }, (_, j) => `<span class="lam" style="
 export function renderReel() {
   const metric = s => s.metric ? `<span class="metric">${s.metric}</span>` : '';
   $('reel').innerHTML = DECK.map(s => s.st.length
-    ? `<button type="button" class="card" data-id="${s.id}"><span class="face"><span class="eb">${s.st.length} stages</span><h3>${s.name}</h3><span class="mut">${s.sub || ''}</span>${metric(s)}<small>Read the case study →</small></span><span class="edge" aria-hidden="true">${'<i></i>'.repeat(s.st.length)}</span>${lams(s.st.length)}</button>`
+    ? `<button type="button" class="card" data-id="${s.id}"><span class="face"><span class="eb">${s.st.length} ${tr('stages')}</span><h3>${s.name}</h3><span class="mut">${s.sub || ''}</span>${metric(s)}<small>${tr('Read the case study →')}</small></span><span class="edge" aria-hidden="true">${'<i></i>'.repeat(s.st.length)}</span>${lams(s.st.length)}</button>`
     : `<article class="card todo"><span class="face"><h3>${s.name}</h3><span class="mut">${s.sub || ''}</span>${metric(s)}</span>${lams(1)}</article>`).join('');
 }
 
@@ -23,19 +25,10 @@ export function renderTables() {
 
 /* where-used: table of every skill, plus a wire diagram of the skills proven in 2+ projects */
 export function renderWhere() {
-  const used = {}, all = [];
-  const add = (t, s, n) => {
-    (used[t] ??= []).push([s, n]);
-    if (!all.some(p => p.t === t && p.s === s)) all.push({ t, s, n });
-  };
-  SYSTEMS.forEach(s => {
-    s.st.forEach(n => n.tools.forEach(t => add(t, s, n)));
-    if (s.st.length) s.tools.forEach(t => add(t, s, null)); // project-level skill → opens at the first stage
-  });
   const label = (s, n) => n ? `${s.name} · ${n.name}` : s.name;
 
   const tb = $('where');
-  tb.innerHTML = Object.keys(used).sort((a, b) => a.localeCompare(b)).map(t => `<tr><td>${t}</td><td>${used[t].map(([s, n]) => `<a href="/work/${s.id}" data-sys="${s.id}" data-stage="${n ? n.id : ''}">${label(s, n)}</a>`).join(' ')}</td></tr>`).join('');
+  tb.innerHTML = skillUses().map(k => `<tr><td>${k.name}</td><td>${k.uses.map(([s, n]) => `<a href="/work/${s.id}" data-sys="${s.id}" data-stage="${n ? n.id : ''}">${label(s, n)}</a>`).join(' ')}</td></tr>`).join('');
   tb.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); openStage(a.dataset.sys, a.dataset.stage); });
 
 }
@@ -45,7 +38,7 @@ export function initSignoff() {
   new IntersectionObserver(([e]) => document.documentElement.classList.toggle('at-end', e.isIntersecting), { rootMargin: '0px 0px -55% 0px' }).observe($('signoff'));
   // and they nearly fade out behind the sections that are mostly text on the bare page
   const inView = new Set(), io = new IntersectionObserver(es => { es.forEach(e => inView[e.isIntersecting ? 'add' : 'delete'](e.target)); document.documentElement.classList.toggle('quiet', inView.size > 0); }, { rootMargin: '-30% 0px -30% 0px' });
-  ['more', 'teardown', 'roles'].forEach(id => io.observe($(id)));
+  ['about', 'more', 'teardown', 'roles'].forEach(id => io.observe($(id)));
 }
 
 /* split the name into letters and sheet titles into words, for the rise animations */

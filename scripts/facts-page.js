@@ -1,8 +1,9 @@
 // The plain facts page (/ai) and its text twin (/llms.txt), for AI assistants and anyone who pastes the link into one.
 // Both are written from the same fact bank as the site (src/data), so they cannot drift apart from it. They need no
 // JavaScript to read. vite.config.js serves them in dev and writes them into the build.
-// Rule: nothing here may go beyond the fact bank.
+// Rule: nothing here may go beyond the fact bank. The `flag` notes in systems.js are private and never printed.
 import { SYSTEMS, DECK } from '../src/data/systems.js';
+import { skillUses } from '../src/data/fields.js';
 import { STORY_NOTES, ROLES } from '../src/data/stories.js';
 import { REVISIONS, MODELS, CERTIFICATES, HF_PROFILE } from '../src/data/facts.js';
 
@@ -36,16 +37,12 @@ function project(s) {
   ].filter(Boolean).join('\n\n');
 }
 
-// skills the project's own facts name but its tool list doesn't
-const ALSO = { 'fine-tuning': ['ClaimShield AI'], 'multi-agent': ['AutoPilot MLOps', 'FX AlphaLab'] };
-const LABEL = { 'multi-agent': 'Multi-agent systems', 'fine-tuning': 'Fine-tuning', 'drift detection': 'Drift detection', 'canary deployment': 'Canary deployment', SSE: 'Server-Sent Events' };
+const LABEL = { 'drift detection': 'Drift detection', 'canary deployment': 'Canary deployment', SSE: 'Server-Sent Events' };
 
+// the fields first, then the tools, most used first
 function skills() {
-  const used = Object.fromEntries(Object.entries(ALSO).map(([t, names]) => [t, [...names]]));
-  SYSTEMS.forEach(s => uniq([...s.tools, ...s.st.flatMap(n => n.tools)]).forEach(t => (used[t] ??= []).push(s.name)));
-  const label = t => LABEL[t] || t;
-  return Object.keys(used).sort((a, b) => used[b].length - used[a].length || label(a).localeCompare(label(b)))
-    .map(t => `${label(t)}: ${used[t].join(', ')}`);
+  const all = skillUses().map(k => ({ ...k, name: LABEL[k.name] || k.name, by: uniq(k.uses.map(([s]) => s.name)) }));
+  return [...all.filter(k => k.field), ...all.filter(k => !k.field).sort((a, b) => b.by.length - a.by.length || a.name.localeCompare(b.name))].map(k => `${k.name}: ${k.by.join(', ')}`);
 }
 
 export function markdown() {

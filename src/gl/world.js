@@ -7,6 +7,7 @@
 //   · lights off, the objects are lit by one warm lamp, with a little cool light from the far side to keep their edges
 // Phones get a lighter version (fewer objects, no post-processing). It pauses while the full-screen project scene
 // covers the screen, and when the tab is hidden.
+import { t as tr } from '../i18n.js';
 import * as THREE from 'three';
 import { EffectComposer, RenderPass, EffectPass, ChromaticAberrationEffect, ToneMappingEffect, ToneMappingMode } from 'postprocessing';
 import { Sparkles, CameraShake } from '@pmndrs/vanilla';
@@ -84,7 +85,7 @@ export function createWorld() {
   for (let i = 0; i < count; i++) {
     // more of them on the right: headings and text start on the left, so there they keep to the lower half
     const side = i % 5 < 3 ? 1 : -1, z = (PHONE ? -6 : -19) - (i / count) * L - rnd() * 2.2, x = side * (5.3 + rnd() * 2.6) * near, y = side > 0 || PHONE ? -2.4 + rnd() * 4.8 : -2.9 + rnd() * 2.1;
-    if (i % 6 === 4) { const [t, b] = nextNote(); add(buildNote(t, b, pick(NOTES), 1), x, y, z, side, { size: 1.1 + rnd() * .3 }); }
+    if (i % 6 === 4) { const [t, b] = nextNote(); add(buildNote(tr(t), tr(b), pick(NOTES), 1), x, y, z, side, { size: 1.1 + rnd() * .3 }); }
     else { const { obj, tick, spin } = buildDomain(nextKind(), nextColor()); add(obj, x, y, z, side, { tick, spin, size: (1.15 + rnd() * .4) * (PHONE ? .6 : 1) }); }
   }
   const dust = new Sparkles({ count: PHONE ? 40 : 90, scale: [16, 9, 40], size: 3, speed: .25, opacity: .55, noise: .6, color: new THREE.Color(0xd09a6a) });
@@ -108,7 +109,7 @@ export function createWorld() {
     maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     // layout positions (offsetTop ignores the sections' own camera transforms); pinned sections start at their spacer
     const docTop = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
-    beats = [...document.querySelectorAll('main section')].filter(s => s.offsetHeight > 0 && (s.parentElement.tagName === 'MAIN' || s.parentElement.classList.contains('pin-spacer')))
+    beats = [...document.querySelectorAll('main section:not(#s01, #about)')].filter(s => s.offsetHeight > 0 && (s.parentElement.tagName === 'MAIN' || s.parentElement.classList.contains('pin-spacer')))
       .map(s => docTop(s.parentElement.classList.contains('pin-spacer') ? s.parentElement : s) / maxScroll)
       .filter(b => b > .01);
     beats.unshift(0); // the page opens on the pulled-back shot that the first objects were placed for
@@ -127,7 +128,7 @@ export function createWorld() {
   // the full-screen project scene covers this canvas: only measured while that scene is on screen at all
   const ch = document.querySelector('.chapters'); let chNear = false;
   if (ch) new IntersectionObserver(([e]) => { chNear = e.isIntersecting; dirty = true; loop(); }).observe(ch);
-  const covered = () => { if (!chNear || !ch.offsetParent) return false; const r = ch.getBoundingClientRect(); return r.top <= 70 && r.bottom >= innerHeight - 2; };
+  const covered = () => { if (!chNear || !ch.offsetParent) return false; const r = ch.getBoundingClientRect(); return (r.top <= 70 && r.bottom >= innerHeight - 2) || (r.top > 70 && r.top < innerHeight * .85); }; // (or is sliding over About: one 3D scene at a time)
   function update(dt) {
     const p = Math.min(1, Math.max(0, scrollY / maxScroll));
     // the nearest section boundary: the camera zooms out as it approaches, then back in, rolling a little
@@ -169,7 +170,7 @@ export function createWorld() {
   }
   function loop() { if (!raf) raf = requestAnimationFrame(tick); }
 
-  addEventListener('resize', resize);
+  let w0 = innerWidth; addEventListener('resize', () => { if (PHONE && innerWidth === w0) return; w0 = innerWidth; resize(); }); // not when a phone's address bar slides
   addEventListener('scroll', () => { dirty = true; active = performance.now(); loop(); }, { passive: true });
   document.addEventListener('visibilitychange', loop);
   prefs.on(() => { dirty = true; last = 0; loop(); });

@@ -4,6 +4,7 @@
 // The text does not read the scroll: the 3D scene reports where it has got to (onState) and the text follows that, so
 // the words and the picture always match. Changing project, the old name rolls out as the new one rolls in.
 // With motion off: Prev / Next step / Next buttons step through the same states as still frames.
+import { t } from '../i18n.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
@@ -25,6 +26,7 @@ CustomEase.create('roll', '0.65,0,0.18,1');
 const $ = id => document.getElementById(id);
 const hex = c => '#' + c.toString(16).padStart(6, '0');
 const pad = n => String(n).padStart(2, '0');
+const coarse = matchMedia('(pointer:coarse)').matches;
 const SPAN = 170; // % of the screen's height scrolled per project
 const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 
@@ -53,25 +55,25 @@ function scramble(el, delay) {
 
 export function createDeckController() {
   const list = DECK, N = list.length, LEN = N + INTRO + OUTRO, box = document.querySelector('.chapters');
-  let view = null, st = null, ci = null, c = FRONT_C, k = -2;
+  let arr = 1, view = null, st = null, ci = null, c = FRONT_C, k = -2;
 
   $('ch-dots').innerHTML = list.map((s, i) => `<button type="button" aria-label="${s.name}" data-i="${i}"></button>`).join('');
 
   // before the first project and after the last one, the camera looks down on all the cards
   const more = COUNT[SYSTEMS.length - N].toLowerCase();
-  const TABLE = { '-1': ['Selected work', `${COUNT[N]} systems, and the evidence that they work.`], [N]: [`And ${more} more`, 'Each one with its problem, its key decision and its code.'] };
+  const TABLE = { '-1': [t('Selected work'), t(`${COUNT[N]} systems, and the evidence that they work.`)], [N]: [t(`And ${more} more`), t('Each one with its problem, its key decision and its code.')] };
 
   // the sticky note: the numbers while the front shows (each one scrambles, then settles), then the current step
   function note(s, kk, arriving) {
     const el = $('ch-note'), b = document.createElement('b');
     if (kk >= 0) { const n = s.steps[kk]; b.textContent = n.title; el.replaceChildren(b, n.text); }
     else if (s.card) {
-      b.textContent = 'Key results';
+      b.textContent = t('Key results');
       const dl = document.createElement('span'); dl.className = 'kpis';
-      s.card.kpis.forEach(([v, t]) => { const n = document.createElement('i'), l = document.createElement('span'); n.textContent = v; n.setAttribute('aria-label', v); l.textContent = t; dl.append(n, l); });
+      s.card.kpis.forEach(([v, what]) => { const n = document.createElement('i'), l = document.createElement('span'); n.textContent = v; n.setAttribute('aria-label', v); l.textContent = what; dl.append(n, l); });
       el.replaceChildren(b, dl);
       if (arriving && prefs.motion) dl.querySelectorAll('i').forEach((n, j) => scramble(n, .2 + j * .12));
-    } else { b.textContent = 'In numbers'; el.replaceChildren(b, s.metric || ''); }
+    } else { b.textContent = t('In numbers'); el.replaceChildren(b, s.metric || ''); }
     el.hidden = kk < 0 && !s.metric && !s.card;
   }
 
@@ -141,9 +143,11 @@ export function createDeckController() {
   }
 
   // stopped half way through a change? It finishes by itself, the way it was going.
-  let idle = 0, dir = 1;
+  let idle = 0, dir = 1, touching = false;
+  addEventListener('touchstart', () => { touching = true; }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(t => addEventListener(t, e => { touching = e.touches.length > 0; if (!touching && st && st.isActive) { clearTimeout(idle); idle = setTimeout(() => { idle = 0; settle(); }, 320); } }, { passive: true }));
   function settle() {
-    if (!st || !prefs.motion || !st.isActive) return;
+    if (!st || !prefs.motion || !st.isActive || touching) return; // never move the page under a finger
     const x = xOf(st.progress), go = to => glide(at(to), 1.5, t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
     for (let j = 0; j < N; j++) { const s = changeStart(j), e = changeEnd(j, N); if (x > s + .015 && x < e - .01) return go(dir > 0 ? e + .03 : j ? s - .02 : -INTRO); }
     const i = Math.floor(x), cc = x - i;
@@ -152,7 +156,8 @@ export function createDeckController() {
   function onScroll(s) {
     dir = s.direction; fromProgress(s.progress);
     if (lenis && Math.abs(lenis.velocity) > 1.5) { clearTimeout(idle); idle = 0; } // still rolling
-    if (!idle) idle = setTimeout(() => { idle = 0; settle(); }, 140);
+    if (coarse) { clearTimeout(idle); idle = 0; } // a flick is still coasting: wait until it has really stopped
+    if (!idle) idle = setTimeout(() => { idle = 0; settle(); }, coarse ? 260 : 140);
   }
   addEventListener('wheel', () => { clearTimeout(idle); idle = 0; }, { passive: true });
   addEventListener('touchmove', () => { clearTimeout(idle); idle = 0; }, { passive: true });
@@ -169,15 +174,18 @@ export function createDeckController() {
   hud(0, FRONT_C);
   if (GL_OK) import('../gl/views/deck.js').then(({ createDeck }) => {
     const v = createDeck($('chview'), list, { onOpen: () => $('ch-open').click(), onState: (i, cc) => { if (prefs.motion) hud(i, cc); } });
-    v.set(ci + c); view = v;
+    v.set(ci + c); v.arrive(arr); view = v; if (st) fromProgress(st.progress);
   }).catch(e => console.warn('3D deck unavailable, keeping the card list.', e));
 
   return {
     // called inside the motion layer's gsap.context, so it is reverted with it
     build(top) {
-      st = ScrollTrigger.create({ trigger: '#work', start: top, end: `+=${LEN * SPAN}%`, pin: true, scrub: true, onUpdate: onScroll });
+      document.documentElement.style.setProperty('--run', LEN * SPAN);
+      st = ScrollTrigger.create({ trigger: '#work', start: top, end: 'bottom bottom', onUpdate: onScroll, onRefresh: s => fromProgress(s.progress) }); // (held in place by CSS sticky: about.css)
       fromProgress(st.progress);
     },
+    /** how far the scene has slid up over the hero: the cards are dealt onto the table as it comes */
+    arrive(a) { arr = a; if (view) view.arrive(a); },
     unbuild() { st = null; clearTimeout(idle); idle = 0; show(Math.max(0, Math.min(N - 1, ci)), FRONT_C); },
   };
 }

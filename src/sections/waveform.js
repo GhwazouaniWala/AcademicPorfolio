@@ -1,6 +1,7 @@
-﻿// The voice of the silma-tts-derja card. voiceLevels(t, n) drives its 3D equalizer: a gentle idle stand-in, or the real
+// The voice of the silma-tts-derja card. voiceLevels(t, n) drives its 3D equalizer: a gentle idle stand-in, or the real
 // greeting's spectrum once /audio/greeting.wav exists (then the play button appears). No audio is ever faked.
 // Without WebGL a flat ribbon of bars is drawn on the card's canvas instead.
+import { t as tr } from '../i18n.js';
 import { prefs } from '../prefs.js';
 import { GL_OK, invalidate } from '../gl/support.js';
 
@@ -21,16 +22,16 @@ export function initWaveform() {
   fetch(FILE, { method: 'HEAD' }).then(r => {
     if (!r.ok || !(r.headers.get('content-type') || '').includes('audio')) return;
     const b = $('b-greet'); if (!b) return;
-    b.hidden = false; $('wave-note').textContent = 'Generated with silma-tts-derja.';
+    b.hidden = false; $('wave-note').textContent = tr('Generated with silma-tts-derja.');
     b.addEventListener('click', () => {
       if (!audio) {
         audio = new Audio(FILE);
         const ac = new AudioContext(), src = ac.createMediaElementSource(audio);
         analyser = ac.createAnalyser(); analyser.fftSize = 256; data = new Uint8Array(analyser.frequencyBinCount);
         src.connect(analyser); analyser.connect(ac.destination);
-        audio.addEventListener('ended', () => { b.textContent = '▶ Play a Derja greeting'; });
+        audio.addEventListener('ended', () => { b.textContent = tr('▶ Play a Derja greeting'); });
       }
-      if (audio.paused) { audio.play(); b.textContent = 'Pause'; invalidate(); } else { audio.pause(); b.textContent = '▶ Play a Derja greeting'; }
+      if (audio.paused) { audio.play(); b.textContent = 'Pause'; invalidate(); } else { audio.pause(); b.textContent = tr('▶ Play a Derja greeting'); }
     });
   }).catch(() => {});
 }

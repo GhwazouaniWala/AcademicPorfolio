@@ -1,6 +1,7 @@
 // Models: my Hugging Face profile, shown inside a Safari window, one model card per published model.
 // Each card's preview holds a 3D object for the task (src/gl/views/modelobjs.js). Every link goes to the real page.
 // Only fact-bank content: name, task, base model and URL. No downloads, likes or dates (not verified).
+import { t } from '../i18n.js';
 import { MODELS } from '../data/facts.js';
 import { GL_OK } from '../gl/support.js';
 import { prefs } from '../prefs.js';
@@ -28,7 +29,7 @@ export function initModels() {
         <a class="hf-id" href="${m.url}" target="_blank" rel="noopener"><span class="hf-owner">${owner}/</span>${m.name}</a>
         <div class="hf-tags"><span class="hf-pill" style="--tc:${TINT[m.kind]}">${ICON[m.kind]}${m.tag}</span>${pills}</div>
         <p>${what}.</p>
-        ${m.kind === 'tts' ? '<div class="hf-voice"><button type="button" id="b-greet" hidden>▶ Play a Derja greeting</button><span class="mut small" id="wave-note">A greeting in Tunisian Derja, spoken by this model, will play here.</span></div>' : ''}
+        ${m.kind === 'tts' ? '<div class="hf-voice"><button type="button" id="b-greet" hidden>' + t('▶ Play a Derja greeting') + '</button><span class="mut small" id="wave-note">' + t('A greeting in Tunisian Derja, spoken by this model, will play here.') + '</span></div>' : ''}
       </div></li>`;
   }).join('');
 

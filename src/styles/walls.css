@@ -2,13 +2,12 @@
 .wall{position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--bg);
   /* the light page keeps the soft darkening toward its corners that the 3D world used to draw */
   background-image:radial-gradient(120% 110% at 50% 45%,transparent 55%,rgba(60,48,30,.07))}
-.wall i{display:none}
-:root[data-theme=dark] body{background:transparent}
+body{background:transparent}
 :root[data-theme=dark] .wall{background:var(--bg)}
 /* the lamp hangs at the top right, by the cord: the wall is lit there and falls into shade at the opposite corner */
-:root[data-theme=dark] .wall i{display:block;position:absolute;inset:0;opacity:0;
+.wall i{display:block;position:absolute;inset:0;opacity:0;
   background:radial-gradient(95% 115% at 80% -12%,var(--lit),transparent 72%),linear-gradient(200deg,var(--paint) 30%,var(--shade))}
-:root[data-theme=dark] .wall i.on{opacity:1;z-index:1}
+.wall i.on{opacity:1;z-index:1}
 .mo .wall i{transition:opacity 1.5s ease}
 /* a little plaster grain, so the gradients don't show steps */
 :root[data-theme=dark] .wall::after{content:"";position:absolute;inset:0;z-index:2;opacity:.6;mix-blend-mode:soft-light;
@@ -21,3 +20,6 @@
 .wall [data-paint=brick]{--lit:oklch(.47 .12 40);--paint:oklch(.38 .105 36);--shade:oklch(.27 .078 32)}
 .wall [data-paint=teal]{--lit:oklch(.45 .075 182);--paint:oklch(.33 .062 186);--shade:oklch(.24 .046 190)}
 .wall [data-paint=ember]{--lit:oklch(.49 .125 46);--paint:oklch(.37 .11 38);--shade:oklch(.25 .08 32)}
+/* by day: one warm stone colour everywhere (a colour per section was too much: Wala, 8 Dec 2026) */
+:root:not([data-theme=dark]) .wall i{--lit:#F2EEE6!important;--paint:#E8E2D7!important;--shade:#DED6C8!important}
+@media (pointer:coarse){:root[data-theme=dark] .wall::after{display:none}} /* blending the whole screen every frame is dear on phones */

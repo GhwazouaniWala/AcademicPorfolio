@@ -1,3 +1,4 @@
+import { deep } from '../i18n.js';
 import { STORIES, LINKS } from './stories.js';
 
 // One entry per project, in base-CV order. Source: fact bank (11 Nov 2026). Nothing here may go beyond it.
@@ -44,14 +45,14 @@ const RAW = [
          ['model', 'Served model', 3, 0, 'Wine-quality ElasticNet (scikit-learn) behind a FastAPI model API, run in a live simulation: one simulated hour every 1.5 s.', 'FastAPI,scikit-learn']],
     ed: 'setup>board reviewer>board checker>board board>trainer board>deployer board>monitor deployer>model monitor>model' },
 
-  { id: 'solace', name: 'Solace', sub: 'Real-time AI psychological coach · sole AI engineer, Wevioo · Jun–Aug 2026',
+  { id: 'solace', name: 'Solace', sub: 'Real-time AI psychological coach · AI engineering internship, Wevioo · Jun–Aug 2026',
     metric: 'Grounded in 603 clinical psychology documents',
     shot: { src: '/shots/solace-voice.webp', w: 1380, h: 638, cap: 'The real app, in voice mode', alt: 'Solace in voice mode: a soft round shape that listens while you speak' },
-    card: { summary: 'An AI psychological coach that notices how you feel, not just what you say', role: 'Sole AI engineer · internship', org: 'Wevioo', period: 'Jun–Aug 2026',
+    card: { summary: 'An AI psychological coach that notices how you feel, not just what you say', role: 'AI engineer · internship', org: 'Wevioo', period: 'Jun–Aug 2026',
       kpis: [['3', 'signals read at once: face, voice, words'], ['603', 'clinical documents behind its answers'], ['3', 'languages: English, French, Derja']],
       proof: { kind: 'channels', title: 'Three channels, read separately', lanes: ['Face', 'Voice', 'Words'], odd: 1, flag: 'They disagree', note: 'Illustration: flagged, not averaged away' },
       stack: ['WebSocket', 'EfficientNet-B0', 'ONNX', 'wav2vec2-XLSR-53', 'ChromaDB', 'FastAPI', 'F5-TTS', 'PyTorch'] },
-    facts: ['Sole AI engineer: I owned model choice, inference architecture and deployment, and shipped it within the internship.'],
+    facts: ['I handled model choice, inference architecture and deployment, and shipped it within the internship.'],
     tools: ['PyTorch'],
     st: [['in', 'Live input', 0, 0, 'Full-duplex voice over WebSocket, in English, French or Tunisian Derja.', 'WebSocket'],
          ['face', 'Face', 1, -1, 'Facial-expression emotion recognition: EfficientNet-B0 on ONNX.', 'EfficientNet-B0,ONNX'],
@@ -103,8 +104,8 @@ const RAW = [
   },
 
   { id: 'meet', name: 'MeetSummary', sub: 'Private meeting summaries for Microsoft Teams · software internship, Wevioo · Jul–Aug 2025',
-    metric: 'Built alone: 18 user stories, 3 sprints',
-    facts: ['Built alone in three Scrum sprints (18 user stories, UML): a JavaFX app and a Flask service joined by a REST bridge, on a MySQL data model.'],
+    metric: '18 user stories, 3 sprints',
+    facts: ['Built in three Scrum sprints (18 user stories, UML): a JavaFX app and a Flask service joined by a REST bridge, on a MySQL data model.'],
     tools: ['Flask', 'JavaFX', 'MySQL'],
     st: [['auth', 'Sign-in', 0, 0, 'Microsoft Graph with OAuth 2.0.', 'Microsoft Graph'],
          ['find', 'Recording discovery', 1, 0, 'Finds Teams recordings in OneDrive automatically.', ''],
@@ -213,10 +214,11 @@ const STEPS = {
 };
 
 // The project deck shows three projects (2 Dec 2026; Critiq left the deck to shorten it, its steps are kept above):
-// the industry internship where Wala was the sole AI engineer, the measured fine-tuning result, and the agent-run
+// the industry internship at Wevioo, the measured fine-tuning result, and the agent-run
 // MLOps pipeline. Every project keeps its teardown at /work/<id> (the skills board still links to all of them).
 const FEATURED = ['solace', 'claimshield', 'autopilot'];
 
+[RAW, STEPS, SCRIPTS].forEach(deep); // into French, when that is the page's language
 export const SYSTEMS = RAW.map(s => {
   const st = s.st.map(a => ({ id: a[0], name: a[1], r: a[2], l: a[3], what: a[4], tools: a[5] ? a[5].split(',') : [], kind: (KINDS[s.id] || {})[a[0]] || 'slab' }));
   const steps = STEPS[s.id] ? STEPS[s.id].map(([title, ids, text]) => ({ title, nodes: ids.split(' '), text }))

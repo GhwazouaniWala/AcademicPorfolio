@@ -1,13 +1,13 @@
-/* Light studio: warm white, graphite text, one signal orange. Rounded, soft-shadowed, frosted surfaces.
+/* Light studio: one warm stone wall (styles/walls.css), graphite text, one signal orange. Rounded, soft-shadowed, frosted surfaces.
    --acc is the 3D/highlight orange; --acc-btn is the button orange (4.6:1 with white text); --acc-ink for small orange text. */
 :root{color-scheme:light;
-  --bg:#F3F2EF;--sheet:#FFFFFF;--ink:#16171A;--mute:#5F636B;--line:rgba(22,23,26,.09);--pen:#8A8F98;
+  --bg:#E8E2D7;--sheet:#FFFFFF;--ink:#16171A;--mute:#474D52;--line:rgba(22,23,26,.12);--pen:#8A8F98;
   --plate:#FFFFFF;--side:#ECEAE6;--side2:#E2DFD9;--sel:#FFE6DA;
-  --acc:#FF5A1F;--acc-btn:#D4400C;--acc-ink:#C2410C;--soft:rgba(255,90,31,.1);--on-acc:#FFFFFF;
+  --acc:#FF5A1F;--acc-btn:#D4400C;--acc-ink:#A83608;--soft:rgba(255,90,31,.1);--on-acc:#FFFFFF;
   --r-lg:28px;--r-md:20px;--r-sm:12px;
   --shadow:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(22,23,26,.05),0 24px 48px -28px rgba(22,23,26,.28);
   --surface:#FFFFFF;--surface-2:#F1EFEB;--hover:#F6F5F2;--btn-bg:linear-gradient(#fff,#f5f4f1);--btn-in:#fff;--track:#D9D6D0;--knob:linear-gradient(#fff,#f1f0ed);
-  --glass:rgba(255,255,255,.72);--glass-b:rgba(255,255,255,.85);--head-bg:rgba(243,242,239,.72);--ink-2:#2b2d32;--chain:#8A8F98;--chap-rgb:239 238 233;
+  --glass:rgba(255,255,255,.72);--glass-b:rgba(255,255,255,.85);--head-bg:rgba(255,255,255,.46);--ink-2:#2b2d32;--chain:#8A8F98;--chap-rgb:232 226 215;
   --stage-bg:radial-gradient(ellipse 70% 60% at 50% 40%,#ffffff,#ecebe7 70%,#e3e0da);
   --head:"Inter Tight","Inter",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--cond:var(--head)}
 *{box-sizing:border-box;min-width:0}

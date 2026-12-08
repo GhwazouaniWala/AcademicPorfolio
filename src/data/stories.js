@@ -1,3 +1,4 @@
+import { deep } from '../i18n.js';
 // The story behind each project (the pinned notes on its page), its links, and the roles I'm looking for.
 // Source: the fact bank, and the projects' own READMEs on GitHub (read 8 Dec 2026). No figure here that is not in the
 // fact bank. lessons and limits only say what the repos document; Wala should read them and change any that don't sound right.
@@ -9,7 +10,7 @@ export const STORY_NOTES = [['problem', 'The problem'], ['scope', 'The scope'], 
 export const STORIES = {
   solace: {
     problem: 'People rarely say exactly how they feel. An AI coach that only reads text misses the worried face and the shaky voice.',
-    scope: 'One AI engineer, one internship, the whole AI side: choosing the models, running them in real time, and deploying the result.',
+    scope: 'The AI side of the product, in one internship: choosing the models, running them in real time, and deploying the result.',
     choice: 'Keep face, voice and words apart. When calm words come with an angry voice, that contradiction is the signal. Averaging would hide it.',
     lessons: ['Test a voice model on people it has never heard. Otherwise it learns the speakers, not the emotions.', 'Measure before optimising. The delay came from speech-to-text, not the language model.'],
     limits: 'Bring voice and word emotions into the same turn (they arrive one turn late today), then grow past a single server.' },
@@ -45,7 +46,7 @@ export const STORIES = {
     limits: 'Read full sentences instead of single words, with a stronger number reader.' },
   meet: {
     problem: 'Teams recordings pile up and nobody watches them again. Online summary tools put private meetings on someone else’s servers.',
-    scope: 'From Microsoft sign-in to a finished PDF summary, self-hosted. Built alone in three sprints.',
+    scope: 'From Microsoft sign-in to a finished PDF summary, self-hosted. Built in three sprints.',
     choice: 'Make the database the to-do list. Each meeting is pending, processing, finished or failed, so a restart loses nothing.',
     lessons: ['Simple can be right. A desktop app has no public address to call back, so it checks for new recordings itself.', 'Write all three summary styles once, and switching between them is instant.'],
     limits: 'Renew the sign-in automatically, and serve more than one user.' },
@@ -71,7 +72,7 @@ export const LINKS = {
 // The roles, strongest match first. proof = [project or place, what it shows, where it leads].
 export const ROLES = [
   { id: 'ai', title: 'AI Engineer', line: 'LLM agents and RAG that show their sources', color: '#FF5A1F', best: true,
-    proof: [['Solace', 'Sole AI engineer at Wevioo, start to finish', 'solace'], ['ClaimShield AI', 'Team lead, four agents in parallel', 'claimshield'], ['Critiq', 'Six agents, designed and built alone', 'critiq']] },
+    proof: [['Solace', 'AI engineering at Wevioo, start to finish', 'solace'], ['ClaimShield AI', 'Team lead, four agents in parallel', 'claimshield'], ['Critiq', 'Six agents, designed and built alone', 'critiq']] },
   { id: 'ml', title: 'Machine Learning Engineer', line: 'Fine-tuned models, measured before and after', color: '#3B6FD6',
     proof: [['ClaimShield AI', 'Valid outputs from 20/80 to 80/80 with QLoRA', 'claimshield'], ['NeuraShop', '97.4% F1 sorting product photos', 'neurashop'], ['Hugging Face', 'Three fine-tuned models published', '#models']] },
   { id: 'ops', title: 'MLOps Engineer', line: 'Models that stay healthy after launch', color: '#23A88E',
@@ -81,3 +82,4 @@ export const ROLES = [
   { id: 'speech', title: 'Speech and Vision Engineer', line: 'Models that listen, see and read', color: '#D4475F',
     proof: [['Solace', 'Reads emotion in a face and a voice', 'solace'], ['Wathiqa', 'Reads handwritten Arabic, offline', 'wathiqa'], ['Hugging Face', 'A voice for Tunisian Derja', '#models']] },
 ];
+[STORY_NOTES, STORIES, LINKS, ROLES].forEach(deep); // into French, when that is the page's language

@@ -2,6 +2,8 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefs } from '../prefs.js';
+import { buildAbout } from '../sections/about.js';
+import { PHONE } from '../gl/support.js';
 import { hero } from '../hero/loader.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -36,8 +38,12 @@ function wirePointer() {
 }
 
 /* ---------- timelines ---------- */
+// where About stops: under the header, or, when it is taller than the screen, with its foot at the screen's foot
+function stick() { const h = $('about'); h.style.setProperty('--stick', Math.min(document.querySelector('header').offsetHeight, root.clientHeight - h.offsetHeight) + 'px'); }
+new ResizeObserver(stick).observe($('about')); addEventListener('resize', stick);
+
 function build() {
-  root.classList.add('mo');
+  root.classList.add('mo'); stick();
   const top = `top ${document.querySelector('header').offsetHeight}px`;
   ctx = gsap.context(() => {
     gsap.to('#prog', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
@@ -49,13 +55,14 @@ function build() {
       .from('#s01 .eb, #s01 .tag, #s01 .proof, #s01 .mut, #s01 .row', { y: 20, opacity: 0, stagger: .08, duration: .7, clearProps: 'transform,opacity' }, .3)
       .from('#reveal .rv-photo, #reveal .rv-stack, #reveal .rv-logos', { y: 60, opacity: 0, duration: 1.2, clearProps: 'transform,opacity' }, .15)
       .from('#reveal .rv-hint', { opacity: 0, y: 10, duration: .6 }, 1.1);
-    gsap.timeline({ scrollTrigger: { trigger: '#s01', start: top, end: '+=55%', scrub: .5, pin: true } })
-      .to('#reveal', { scale: 1.06, yPercent: -3, transformOrigin: '50% 30%', ease: 'none' }, 0)
-      .fromTo('#s01', { '--fade': 0 }, { '--fade': 1, ease: 'none' }, 0)
-      .to('#reveal', { opacity: 0, duration: .35, ease: 'power1.in' }, .65);
+    // the projects slide up over About as a rounded sheet, while it steps back (the sticking is CSS: about.css)
+    if (root.classList.contains('gl-on')) gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#work', start: 'top bottom', end: top, scrub: true, onUpdate: s => gallery.arrive(s.progress), onRefresh: s => gallery.arrive(s.progress) } })
+      .fromTo('#about', { scale: 1, opacity: 1 }, { scale: .92, opacity: .3 }, 0)
+      .fromTo('.chapters', { scale: .9, borderRadius: 48 }, { scale: 1, borderRadius: 0 }, 0);
 
     // 03 · the projects: the full-screen card scene
     gallery.build(top);
+    buildAbout();
 
     // every sheet title arrives word by word, rising and going from blurred to sharp
     gsap.utils.toArray('.sheet h2:not(#td-h, #s-h)').forEach(h => gsap.from(h.querySelectorAll('.w > span'), { yPercent: 90, opacity: 0, stagger: .06, duration: .9, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: h, start: 'top 88%' } }));
@@ -96,7 +103,10 @@ function build() {
     // a blur filter on a whole section repaints it every frame, which is what made scrolling stutter).
     // The section's 3D views fade with it (gl/stage.js reads section._fade). Created after every pin above, so the
     // pins' extra scroll is already counted when these are measured.
-    gsap.utils.toArray('main > .sheet').filter(s => !['s01', 'work', 'revs', 'teardown'].includes(s.id)).forEach(sec => {
+    gsap.utils.toArray('main > .sheet').filter(s => !['s01', 'work', 'about', 'revs', 'teardown'].includes(s.id)).forEach(sec => {
+      // phones scroll on their own thread: moving whole sections from script on every frame lags behind it and shakes.
+      // There, each block makes one short move as it arrives, and then it is left alone.
+      if (PHONE) { if (!['more', 'roles', 'signoff'].includes(sec.id)) [...sec.children].slice(1).forEach(c => gsap.from(c, { y: 44, duration: .9, ease: 'power3.out', clearProps: 'transform', scrollTrigger: { trigger: c, start: 'top 96%', once: true } })); return; }
       sec.classList.add('dolly');
       const apply = (sc, y, o) => {
         sec.style.transform = `translate3d(0,${y.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
@@ -112,7 +122,7 @@ function build() {
         if (eout > 0) { const e = eout * eout; apply(1 + .04 * e, -60 * e, 1 - .8 * e); }                 // drifting past the camera
         else { const e = 1 - Math.pow(1 - ein, 3); apply(.94 + .06 * e, 90 * (1 - e), .25 + .75 * e); }   // arriving from depth
       };
-      dollied.push({ sec, upd, st: ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onUpdate: upd }) });
+      dollied.push({ sec, upd, st: ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onUpdate: upd, onToggle: t => sec.classList.toggle('moving', t.isActive) }) });
     });
     ScrollTrigger.sort(); // refresh in page order whatever the creation order
 
@@ -128,7 +138,7 @@ function build() {
 function unbuild() {
   if (ctx) ctx.revert();
   dollied.splice(0).forEach(({ sec: s }) => { s.style.transform = s.style.opacity = ''; s._fade = 1; s.classList.remove('dolly'); });
-  ctx = null; binderST = null; gallery.unbuild(); root.classList.remove('mo');
+  gallery.arrive(1); ctx = null; binderST = null; gallery.unbuild(); root.classList.remove('mo');
   $('brand').textContent = 'WG';
 }
 
