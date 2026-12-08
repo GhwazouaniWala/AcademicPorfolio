@@ -1,8 +1,7 @@
 /**
- * build-index.mjs — builds the retrieval index for the CV chatbot.
+ * build-index.mjs — builds the retrieval index for the chatbot.
  *
- * Sources: the CV text (data/cv.txt, produced by extract-cv.mjs), every README
- * fetched by fetch-github.mjs (data/readmes/*.md), and the structured content in
+ * Sources: every README fetched by fetch-github.mjs (data/readmes/*.md), and the structured content in
  * src/data/content.js.
  *
  * Chunks are split on markdown headings so each one stays semantically whole,
@@ -29,7 +28,6 @@ import { embedMany, EMBED_MODEL, EMBED_DIM, TASK_DOCUMENT } from "../api/_embed.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "data", "rag-index.json");
 const README_DIR = path.join(ROOT, "data", "readmes");
-const CV_TEXT = path.join(ROOT, "data", "cv.txt");
 
 /** ~4 chars per token is close enough for chunk sizing; nothing depends on precision. */
 const CHARS_PER_TOKEN = 4;
@@ -118,29 +116,6 @@ function chunkDocument({ text, source, title, url, baseSection = "" }) {
 }
 
 /* ----------------------------------------------------------------- sources */
-
-async function cvChunks() {
-  if (!existsSync(CV_TEXT)) {
-    console.warn("  ! data/cv.txt missing — run `npm run extract:cv` first. Skipping CV.");
-    return [];
-  }
-  const text = await readFile(CV_TEXT, "utf8");
-
-  // The CV has no markdown headings; its section titles are short standalone
-  // lines in title case. Promote those so chunks stay semantically whole.
-  const KNOWN = /^(Professional Summary|Experience|Education|Projects?|Technical Skills|Skills|Certifications?|Languages|Publications?|Interests)\b/i;
-  const marked = text
-    .split("\n")
-    .map((l) => (KNOWN.test(l.trim()) ? `## ${l.trim()}` : l))
-    .join("\n");
-
-  return chunkDocument({
-    text: `# Curriculum Vitae\n${marked}`,
-    source: "cv",
-    title: "CV — Wala Eddine Ghazouani",
-    url: "/Wala_Eddine_Ghazouani_CV.pdf",
-  });
-}
 
 async function readmeChunks(generated) {
   if (!existsSync(README_DIR)) return [];
@@ -263,7 +238,6 @@ async function main() {
   }
 
   const chunks = [
-    ...(await cvChunks()),
     ...(await contentChunks()),
     ...(await readmeChunks(generated)),
   ];

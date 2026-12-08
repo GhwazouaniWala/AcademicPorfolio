@@ -118,7 +118,7 @@ function RagCard() {
 
         <h3 className="mt-4 font-display text-2xl font-bold text-ink">Ask about my work</h3>
         <p className="mt-3 text-sm leading-relaxed text-muted">
-          A hybrid retriever over my CV, every project README, and this site&apos;s content.
+          A hybrid retriever over every project README and this site&apos;s content.
           It embeds your question, scores it against the index, and answers only from what
           it retrieved — showing you which documents it used. Below a relevance threshold it
           refuses outright instead of improvising, the same conviction gate that decides what

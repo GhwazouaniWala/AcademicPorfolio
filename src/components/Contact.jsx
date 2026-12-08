@@ -44,12 +44,10 @@ export default function Contact() {
               </Magnetic>
               <Magnetic>
                 <a
-                  href="/Wala_Eddine_Ghazouani_CV.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={`mailto:${profile.email}?subject=CV%20request`}
                   className="focus-ring inline-flex rounded-full border border-line px-6 py-3 font-mono text-xs uppercase tracking-wider text-ink transition-colors hover:border-signal hover:text-signal"
                 >
-                  Download CV
+                  Request my CV
                 </a>
               </Magnetic>
             </div>

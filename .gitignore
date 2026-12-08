@@ -5,3 +5,7 @@ dist
 .env
 .env.*
 !.env.example
+
+# the CV is sent on request, never published
+*CV*.pdf
+cv.txt

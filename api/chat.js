@@ -163,8 +163,8 @@ export default async function handler(req, res) {
       send("status", { phase: "no_match", chunks: CHUNK_COUNT, best: Number(best.toFixed(3)) });
       send("delta", {
         text:
-          "I don't have that in my documents. I can only answer from Wala's CV, his project " +
-          "READMEs, and this site's content — so try asking about his work at Wevioo, the " +
+          "I don't have that in my documents. I can only answer from Wala's project " +
+          "READMEs and this site's content — so try asking about his work at Wevioo, the " +
           "systems he's shipped, the models he's published, or his availability.",
       });
       send("done", { grounded: false, sources: [] });

@@ -129,9 +129,9 @@ function buildCommands({ onNavigate, onOpenChat, onOpenDemo, theme }) {
   items.push(
     {
       id: "action:chat",
-      label: "Ask the CV assistant",
+      label: "Ask the assistant",
       group: "Actions",
-      hint: "Retrieval over the CV and repos",
+      hint: "Retrieval over my repos and this site",
       keywords: "chat rag question ai bot search",
       run: onOpenChat,
     },
@@ -153,12 +153,13 @@ function buildCommands({ onNavigate, onOpenChat, onOpenDemo, theme }) {
     },
     {
       id: "action:cv",
-      label: "Download the CV",
+      label: "Request my CV",
       group: "Open",
-      hint: "PDF",
-      external: "/Wala_Eddine_Ghazouani_CV.pdf",
-      keywords: "resume cv pdf download",
-      run: () => window.open("/Wala_Eddine_Ghazouani_CV.pdf", "_blank", "noopener,noreferrer"),
+      hint: "By email",
+      keywords: "resume cv pdf request",
+      run: () => {
+        window.location.href = `mailto:${profile.email}?subject=CV%20request`;
+      },
     },
     {
       id: "action:email",

@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/Wala_Eddine_Ghazouani_CV.pdf",
+      "destination": "/#contact",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/).*)",

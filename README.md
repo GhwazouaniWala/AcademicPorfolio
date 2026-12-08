@@ -42,11 +42,6 @@ All text — projects, experience, skills, certifications, contact links — liv
 - `secondaryProjects` → compact cards under "Additional work"
 - `certifications` → glass cards
 
-## Replacing the CV
-
-Drop a new PDF at `public/Wala_Eddine_Ghazouani_CV.pdf` (same filename), or change the
-`href` in `src/components/Contact.jsx`.
-
 ## Design tokens
 
 Colors and fonts are defined once in the `@theme` block at the top of `src/index.css`.

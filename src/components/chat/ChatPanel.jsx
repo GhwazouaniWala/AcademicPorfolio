@@ -171,7 +171,7 @@ function Header({ titleId, onClose, onReset, hasMessages }) {
           Ask about my work
         </h2>
         <p className="mt-0.5 font-mono text-[10px] text-faint">
-          answers retrieved from the CV, repo READMEs &amp; this site
+          answers retrieved from repo READMEs &amp; this site
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">

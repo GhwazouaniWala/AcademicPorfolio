@@ -62,7 +62,7 @@ export default function ChatLauncher() {
                 Ask about my work
               </span>
               <span className="font-mono text-[9px] text-faint">
-                grounded in my CV &amp; repos
+                grounded in my repos &amp; this site
               </span>
             </span>
           </motion.button>
