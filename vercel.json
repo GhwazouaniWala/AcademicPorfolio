@@ -1,21 +1,7 @@
 {
-  "redirects": [
-    {
-      "source": "/Wala_Eddine_Ghazouani_CV.pdf",
-      "destination": "/#contact",
-      "permanent": false
-    }
-  ],
   "rewrites": [
-    {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
-    }
+    { "source": "/work/:id", "destination": "/index.html" },
+    { "source": "/ai", "destination": "/ai.html" }
   ],
-  "functions": {
-    "api/chat.js": {
-      "maxDuration": 60,
-      "memory": 1024
-    }
-  }
+  "redirects": [{ "source": "/Wala_Eddine_Ghazouani_CV.pdf", "destination": "/#cv", "permanent": false }]
 }

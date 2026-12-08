@@ -1,198 +1,223 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Wala Eddine Ghazouani — AI / Machine Learning Engineer. Multimodal AI systems, RAG, speech, computer vision, and the MLOps that keeps them running." />
-    <link rel="canonical" href="https://www.walaghazouani.com/" />
-    <meta name="author" content="Wala Eddine Ghazouani" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wala Eddine Ghazouani · AI / ML Engineer, available January 2027</title>
+<meta name="description" content="AI / ML engineer in the final year at ESPRIT. LLM agents, fine-tuned models and MLOps, with the code and the results open to check. Available for a 6-month internship (PFE) from January 2027.">
+<meta property="og:title" content="Wala Eddine Ghazouani · AI / ML Engineer, available January 2027">
+<meta property="og:description" content="I build AI your team can trust. See the projects, the code and the results.">
+<link rel="canonical" href="https://www.walaghazouani.com/">
+<!-- the link preview (LinkedIn, WhatsApp, Slack): needs absolute URLs -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.walaghazouani.com/">
+<meta property="og:image" content="https://www.walaghazouani.com/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wala Eddine Ghazouani, AI / ML Engineer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.walaghazouani.com/cover.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text facts">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#F3F2EF">
+<!-- theme before the first paint (no flash): the visitor's last choice, else the OS setting -->
+<script>try{var t=localStorage.getItem('theme');t=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;if(t==='dark')document.querySelector('meta[name=theme-color]').content='#0F2C23'}catch(e){document.documentElement.dataset.theme='light'}</script>
+</head>
+<body>
+<header>
+  <a class="eb" id="brand" href="#s01" style="text-decoration:none">WG</a><i id="prog"></i>
+  <nav aria-label="Sections"><a href="#work">Work</a><a href="#skills">Skills</a><a href="#roles">Roles</a><a href="#revs">Experience</a><a href="#cv">CV</a><a href="#signoff">Contact</a></nav>
+  <div class="row"><button id="motion" class="sw" type="button" aria-pressed="true" title="Motion"><i aria-hidden="true"></i><span>Motion</span></button><button id="sound" class="sw" type="button" aria-pressed="false" title="Sound"><i aria-hidden="true"></i><span>Sound</span></button><a class="btn go" href="#signoff">Available Jan 2027</a></div>
+  <!-- the light switch: a pull cord hanging from the header (src/motion/cord.js) -->
+  <button id="cord" class="cord" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Pull for the lights"><span class="cord-chain"></span><span class="cord-knob"></span></button>
+</header>
 
-    <!--
-      Social preview. Crawlers for LinkedIn, Slack, WhatsApp and X do not run
-      JavaScript, so everything they need has to be static markup in this file -
-      the React app is invisible to them. og:image must be an absolute URL for
-      the same reason. Regenerate the card with `npm run build:og`.
-    -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Wala Eddine Ghazouani" />
-    <meta property="og:title" content="Wala Eddine Ghazouani - AI / Machine Learning Engineer" />
-    <meta property="og:description" content="Final-year Data Science engineering student building AI systems end to end - fine-tuning, retrieval, multimodal inference, and the MLOps that keeps them running." />
-    <meta property="og:url" content="https://www.walaghazouani.com/" />
-    <meta property="og:image" content="https://www.walaghazouani.com/og.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Wala Eddine Ghazouani - AI / Machine Learning Engineer" />
+<main>
+  <!-- SHEET 01 · the engineer: name, pitch, and the portrait with its reveal lens. -->
+  <section id="s01" class="sheet" aria-label="Introduction">
+    <div class="hero-l">
+      <span class="eb">AI / ML engineer · Final year at ESPRIT</span>
+      <h1>Wala Eddine<br>Ghazouani</h1>
+      <p class="tag"><b>I build AI your team can trust.</b> LLM agents, fine-tuned models and MLOps, with the code and the results open for you to check.</p>
+      <ul class="proof"><li><a href="#revs"><b>2</b> internships at Wevioo</a></li><li><a href="#models"><b>3</b> published models</a></li><li><a href="#work"><b>8</b> projects on GitHub</a></li></ul>
+    </div>
+    <!-- the portrait with a reveal lens: hover shows the tools he works with, as 3D logos in his silhouette (src/hero/reveal.js, logos3d.js) -->
+    <figure class="portrait reveal" id="reveal">
+      <img class="rv-photo" src="/assets/hero.webp" width="896" height="1200" alt="Wala Eddine Ghazouani" fetchpriority="high" decoding="async">
+      <canvas class="rv-stack" aria-hidden="true"></canvas>
+      <canvas class="rv-logos" aria-hidden="true"></canvas>
+      <div class="rv-lens" aria-hidden="true"><span>stack</span></div>
+      <figcaption class="note note-sm rv-hint">Hover to see my toolkit</figcaption>
+    </figure>
+    <div class="hero-r">
+      <p class="mut"><b>One six-month internship. One team.</b> My final-year project (PFE) starts in January 2027, in <a href="#roles">AI, machine learning, MLOps or data science</a>. I’m based in Tunis and open to relocating to France or elsewhere in Europe.</p>
+      <div class="row"><a class="btn go" href="#work">See what I’ve built</a><a class="btn" href="#signoff">Get in touch</a></div>
+    </div>
+  </section>
 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Wala Eddine Ghazouani - AI / Machine Learning Engineer" />
-    <meta name="twitter:description" content="Final-year Data Science engineering student building AI systems end to end - fine-tuning, retrieval, multimodal inference, and the MLOps that keeps them running." />
-    <meta name="twitter:image" content="https://www.walaghazouani.com/og.png" />
-
-    <!--
-      Structured data. This is what an applicant tracking system or a search
-      crawler reads to understand who the page is about without parsing prose.
-      Every field here is asserted elsewhere on the site - nothing is invented
-      for the crawler's benefit.
-    -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Wala Eddine Ghazouani",
-        "url": "https://www.walaghazouani.com/",
-        "image": "https://www.walaghazouani.com/og.png",
-        "jobTitle": "AI / Machine Learning Engineer",
-        "email": "mailto:walaghazouani.work@gmail.com",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Ariana",
-          "addressCountry": "TN"
-        },
-        "alumniOf": [
-          {
-            "@type": "CollegeOrUniversity",
-            "name": "ESPRIT",
-            "address": "Ariana, Tunisia"
-          },
-          {
-            "@type": "CollegeOrUniversity",
-            "name": "IPEI Bizerte",
-            "address": "Bizerte, Tunisia"
-          }
-        ],
-        "worksFor": {
-          "@type": "Organization",
-          "name": "Wevioo"
-        },
-        "knowsAbout": [
-          "Machine Learning",
-          "Large Language Models",
-          "Retrieval-Augmented Generation",
-          "Multimodal AI",
-          "Speech Recognition",
-          "Computer Vision",
-          "MLOps",
-          "Python",
-          "PyTorch"
-        ],
-        "knowsLanguage": ["Arabic", "French", "English"],
-        "sameAs": [
-          "https://github.com/GhwazouaniWala",
-          "https://linkedin.com/in/ghazouani-wala-eddine",
-          "https://huggingface.co/Ghazouaniwala"
-        ]
-      }
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet" />
-    <meta name="theme-color" content="#080a0f" />
-    <title>Wala Eddine Ghazouani — AI / ML Engineer</title>
-    <script>
-      // Stamp the theme before first paint so there is no flash of the wrong
-      // surface. Kept inline and tiny on purpose — it must run before CSS.
-      (function () {
-        try {
-          var stored = localStorage.getItem("wg-theme");
-          var explicit = localStorage.getItem("wg-theme-explicit");
-          var theme =
-            explicit && (stored === "light" || stored === "dark")
-              ? stored
-              : window.matchMedia("(prefers-color-scheme: light)").matches
-                ? "light"
-                : "dark";
-          document.documentElement.setAttribute("data-theme", theme);
-          document
-            .querySelector('meta[name="theme-color"]')
-            .setAttribute("content", theme === "light" ? "#f6f4ef" : "#080a0f");
-        } catch (e) {
-          document.documentElement.setAttribute("data-theme", "dark");
-        }
-      })();
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-
-    <!--
-      Fallback for anything that does not execute JavaScript: ATS parsers,
-      text-mode browsers, and readers who have scripting disabled. Without it
-      they receive an empty <div> and conclude the page has no content.
-
-      Deliberately limited to facts that rarely change - no counts or metrics.
-      Those live in src/data/content.js and would silently drift out of sync
-      here, and a stale number is worse than an absent one.
-    -->
-    <noscript>
-      <style>
-        .ns {
-          max-width: 46rem;
-          margin: 0 auto;
-          padding: 3rem 1.5rem;
-          font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-          line-height: 1.65;
-          color: #eaeff5;
-          background: #0e131a;
-        }
-        .ns a { color: #4fd6c1; }
-        .ns h1 { font-size: 2rem; margin: 0 0 0.25rem; }
-        .ns h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.12em; color: #8894a0; margin: 2rem 0 0.5rem; font-weight: 600; }
-        .ns .role { color: #4fd6c1; margin: 0 0 1.5rem; font-size: 1.1rem; }
-        .ns ul { padding-left: 1.1rem; }
-        .ns li { margin-bottom: 0.4rem; }
-        .ns .note { color: #8894a0; font-size: 0.875rem; border-top: 1px solid #2b3745; margin-top: 2rem; padding-top: 1rem; }
-      </style>
-      <div class="ns">
-        <h1>Wala Eddine Ghazouani</h1>
-        <p class="role">AI / Machine Learning Engineer &middot; Final-Year Engineering Student, ESPRIT</p>
-
-        <p>
-          Final-year Data Science engineering student who takes AI systems from fine-tuning
-          through to a deployed, monitored application. Focused on LLMs, multimodal and
-          agentic systems, and the MLOps that keeps them running. Based in Ariana, Tunisia,
-          and open to relocation across Europe and Canada.
-        </p>
-
-        <h2>Experience</h2>
-        <ul>
-          <li><strong>AI Engineering Intern</strong> &mdash; Wevioo (Jun 2026 &ndash; Aug 2026)</li>
-          <li><strong>AI Engineer</strong> &mdash; Upwork, freelance (2025 &ndash; present)</li>
-          <li><strong>Software Engineering Intern</strong> &mdash; Wevioo (Jul 2025 &ndash; Aug 2025)</li>
-        </ul>
-
-        <h2>Education</h2>
-        <ul>
-          <li>Engineering Degree, Computer Science &mdash; Data Science, ESPRIT (Sep 2024 &ndash; Jun 2027)</li>
-          <li>Preparatory Cycle for Engineering Studies &mdash; Maths &amp; Physics, IPEI Bizerte (Sep 2022 &ndash; Jun 2024)</li>
-        </ul>
-
-        <h2>Selected projects</h2>
-        <ul>
-          <li><strong>Solace</strong> &mdash; real-time multimodal AI psychological coach</li>
-          <li><strong>FX AlphaLab</strong> &mdash; multi-agent financial intelligence platform</li>
-          <li><strong>Critiq</strong> &mdash; multi-agent brand and UX analyzer</li>
-          <li><strong>Wathiqa</strong> &mdash; Arabic handwritten document intelligence</li>
-        </ul>
-
-        <h2>Links</h2>
-        <ul>
-          <li><a href="mailto:walaghazouani.work@gmail.com">walaghazouani.work@gmail.com</a></li>
-          <li><a href="https://github.com/GhwazouaniWala">github.com/GhwazouaniWala</a></li>
-          <li><a href="https://linkedin.com/in/ghazouani-wala-eddine">linkedin.com/in/ghazouani-wala-eddine</a></li>
-          <li><a href="https://huggingface.co/Ghazouaniwala">huggingface.co/Ghazouaniwala</a></li>
-          <li><a href="mailto:walaghazouani.work@gmail.com?subject=CV%20request">Request my CV</a></li>
-        </ul>
-
-        <p class="note">
-          This is the no-JavaScript version of the page. The full site &mdash; including the
-          retrieval-grounded assistant and the in-browser facial-expression demo &mdash;
-          requires JavaScript.
-        </p>
+  <!-- WORK · full screen: a cinematic 3D scene of the project cards (src/gl/views/deck.js, own renderer + effects)
+       with the HUD laid over it (src/sections/deck.js). The card list is the no-WebGL fallback. -->
+  <section id="work" class="sheet stage-full" aria-labelledby="w-h">
+    <div class="sh"><h2 id="w-h">Selected work</h2></div>
+    <div class="chapters">
+      <div class="chview" id="chview" aria-hidden="true"></div>
+      <div class="hud" aria-live="polite">
+        <div class="hud-top">
+          <div class="hud-title">
+            <span class="eb">Selected work · <span id="ch-count">01 / 03</span></span>
+            <h3 id="ch-name">Project</h3>
+            <p id="ch-sub"></p>
+          </div>
+          <div class="hud-side"><span class="note note-sm hud-hint">Keep scrolling</span><div class="dots" id="ch-dots" role="group" aria-label="Projects"></div></div>
+        </div>
+        <ol class="ch-stages" id="ch-stages" aria-label="Steps"></ol>
+        <div class="hud-bottom">
+          <p class="note ch-note" id="ch-note"></p>
+          <div class="row hud-ctl">
+            <button type="button" class="go" id="ch-open">Read the case study</button><a class="btn" id="ch-repo" href="#" target="_blank" rel="noopener" hidden>GitHub ↗</a>
+            <button type="button" id="ch-prev" aria-label="Previous project">←</button><button type="button" id="ch-stepbtn">Next step</button><button type="button" id="ch-next" aria-label="Next project">→</button>
+          </div>
+        </div>
+        <div class="ch-bar"><i id="ch-bar"></i></div>
       </div>
-    </noscript>
+    </div>
+    <div class="reel" id="reel"></div>
+  </section>
 
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+  <!-- MORE PROJECTS · the ones without a card in the deck: a list with a photo print that follows the pointer (src/sections/more.js) -->
+  <section id="more" class="sheet" aria-labelledby="mp-h">
+    <div class="sh"><h2 id="mp-h">More projects</h2><span class="eb" id="more-hint">Hover for a preview</span></div>
+    <ul class="more" id="more-list"></ul>
+  </section>
+
+  <!-- TEARDOWN · 3D view on the shared stage (src/gl/views/teardown.js), SVG drawing as fallback. -->
+  <section id="teardown" class="sheet" aria-labelledby="td-h" hidden>
+    <div class="sh"><div><span class="eb">Case study</span><h2 id="td-h"></h2><p class="mut" id="td-sub"></p><ul class="facts" id="td-facts"></ul><ul class="td-links" id="td-links" aria-label="Links"></ul></div>
+      <div class="row"><button type="button" id="b-run" class="go">Watch it run</button><button type="button" id="b-ride" hidden>Ride along</button><button type="button" id="b-close">Close</button></div></div>
+    <!-- the story: pinned notes joined by a thread (src/teardown/story.js) -->
+    <div class="story" id="td-story" hidden><h3>From problem to lesson</h3><div class="st-board"><ol></ol><svg class="st-thread" aria-hidden="true"></svg></div></div>
+    <h3>How it works</h3>
+    <div class="td">
+      <div><div id="tdstage" class="tdstage"></div><p class="eb hint">Drag to turn · click a layer</p><p class="sr" id="td-out" aria-live="polite"></p><ol class="tlog" id="td-log" aria-label="Run log"></ol></div>
+      <div style="display:grid;gap:16px"><figure class="td-shot pinned" id="td-shot" hidden></figure><ol class="parts" id="parts"></ol><dl class="spec" id="spec"></dl><p class="eb" id="td-flag"></p></div>
+    </div>
+  </section>
+
+  <!-- SHEET 04 · models -->
+  <!-- my Hugging Face profile in a Safari window; one 3D object per model (src/sections/models.js + src/gl/views/modelobjs.js).
+       The silma-tts-derja card plays /audio/greeting.wav once that file exists. -->
+  <section id="models" class="sheet" aria-labelledby="m-h">
+    <div class="sh"><h2 id="m-h">Models I’ve published</h2><span class="eb">On Hugging Face</span></div>
+    <figure class="safari" aria-label="My Hugging Face profile, shown in a browser window">
+      <div class="sf-bar">
+        <span class="sf-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="sf-ic" aria-hidden="true">
+          <svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><path d="M8 4v12"/></svg>
+          <svg viewBox="0 0 20 20"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg>
+          <svg viewBox="0 0 20 20" class="dim"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg>
+        </span>
+        <a class="sf-url" href="https://huggingface.co/Ghazouaniwala" target="_blank" rel="noopener" aria-label="Open my Hugging Face profile: huggingface.co/Ghazouaniwala">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="9" width="10" height="7.5" rx="1.6"/><path d="M7 9V6.8a3 3 0 0 1 6 0V9"/></svg><span><b>huggingface.co</b>/Ghazouaniwala</span></a>
+        <span class="sf-ic sf-right" aria-hidden="true">
+          <svg viewBox="0 0 20 20"><path d="M10 2.8v9.4M6.6 6.2L10 2.8l3.4 3.4M6 9H4.8v8h10.4V9H14"/></svg>
+          <svg viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11"/></svg>
+          <svg viewBox="0 0 20 20"><rect x="3" y="6" width="11" height="10" rx="2"/><path d="M6.5 3.5h8a2 2 0 0 1 2 2v7.5"/></svg>
+        </span>
+      </div>
+      <div class="sf-page">
+        <div class="hf-top"><span class="hf-logo" aria-hidden="true">🤗</span><b>Hugging Face</b><span class="hf-search" aria-hidden="true">Search models, datasets, users…</span></div>
+        <div class="hf-profile"><span class="hf-av" aria-hidden="true">WG</span><div><b>Ghazouaniwala</b><span>Wala Eddine Ghazouani</span></div></div>
+        <div class="hf-tabs"><span>Models <i id="hf-count">3</i></span></div>
+        <ul class="hf-grid" id="hf-grid"></ul>
+      </div>
+    </figure>
+    <details id="modeltable"><summary class="eb">Show as a table</summary><div class="tw"><table><thead><tr><th>Model</th><th>Task</th><th>Link</th></tr></thead><tbody id="models-body">
+      <tr><td colspan="3" class="slot">Models load here.</td></tr>
+    </tbody></table></div></details>
+  </section>
+
+  <!-- SHEET 05 · where used (generated from SYSTEMS tools) -->
+  <section id="skills" class="sheet" aria-labelledby="k-h">
+    <div class="sh"><h2 id="k-h">Every skill, with proof</h2><span class="eb">Point at a project</span></div>
+    <p class="mut">No self-rated skill bars here. Choose a project to see the tools behind it, or a tool to see exactly where I used it.</p>
+    <div class="peg-projects row" id="peg-projects" role="group" aria-label="Projects"></div>
+    <div class="pegwrap"><div class="pegboard" id="pegboard"></div></div>
+    <details id="wtable"><summary class="eb">Show as a table</summary><div class="tw"><table><thead><tr><th>Skill</th><th>Used in</th></tr></thead><tbody id="where"></tbody></table></div></details>
+  </section>
+
+  <!-- ROLES · name badges on lanyards; the back of each one says what proves it (src/sections/roles.js) -->
+  <section id="roles" class="sheet" aria-labelledby="ro-h">
+    <div class="sh"><h2 id="ro-h">Where I’d fit on your team</h2><span class="eb" id="roles-hint">Turn one over</span></div>
+    <ul class="badges" id="badges"></ul>
+  </section>
+
+  <!-- SHEET 06 · revisions -->
+  <section id="revs" class="sheet" aria-labelledby="r-h">
+    <div class="sh"><h2 id="r-h">Experience and education</h2><span class="eb">Scroll to turn the pages</span></div>
+    <div class="binder" id="binder" aria-hidden="true"></div>
+    <details id="revtable"><summary class="eb">Show as a table</summary><div class="tw"><table class="g"><thead><tr><th>What</th><th>When</th><th>Where</th></tr></thead><tbody id="revbody"></tbody></table></div></details>
+  </section>
+
+  <!-- SHEET 07 · certificates -->
+  <!-- visionOS-style window of round 3D icons (src/sections/certs.js + src/gl/views/certicons.js); logos: Simple Icons, public/logos/ -->
+  <section id="certs" class="sheet" aria-labelledby="c-h">
+    <div class="sh"><h2 id="c-h">Certifications</h2><span class="eb">Tap one to turn it over</span></div>
+    <div class="certs-env">
+      <div class="vwin">
+        <div class="seg vseg" id="cert-filter" role="group" aria-label="Filter certificates by issuer"></div>
+        <ul class="certgrid" id="certgrid"></ul>
+      </div>
+    </div>
+    <details id="certtable"><summary class="eb">Show as a table</summary><div class="tw"><table><thead><tr><th>Certificate</th><th>Issuer</th><th>Date</th></tr></thead><tbody id="certs-body">
+      <tr><td colspan="3" class="slot">Certificates load here.</td></tr>
+    </tbody></table></div></details>
+  </section>
+
+  <!-- CV + LinkedIn · QR code of my LinkedIn profile (src/sections/qr.js), and a button to ask for the CV. The CV itself is never on the site: Wala decides who gets it (8 Dec 2026) -->
+  <section id="cv" class="sheet" aria-labelledby="cv-h">
+    <div class="sh"><h2 id="cv-h">Ask me for my CV</h2><span class="eb">Ask or scan</span></div>
+    <div class="cvgrid">
+      <div class="qrcard pinned" id="qrcard">
+        <span class="note note-sm qr-note" style="--note:#FFE27A;--tilt:6deg">Scan to connect</span>
+        <div class="qr" id="qr" role="img" aria-label="QR code linking to my LinkedIn profile"></div>
+        <div class="qrview" id="qrview" aria-hidden="true"></div>
+        <span class="eb" id="qr-label">LinkedIn · ghazouani-wala-eddine</span>
+      </div>
+      <div class="cvside">
+        <p>Hiring? Tell me who you are and what the role is, and I’ll send you my CV myself, in English or French. Prefer LinkedIn? Point your phone at the code.</p>
+        <div class="seg" role="group" aria-label="CV language"><i class="seg-thumb" aria-hidden="true"></i><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="fr" aria-pressed="false">Français</button></div>
+        <div class="row"><a class="btn go" id="cv-ask" href="mailto:walaghazouani.work@gmail.com?subject=CV%20request">Request my CV</a><a class="btn" href="https://www.linkedin.com/in/ghazouani-wala-eddine/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
+        <p class="mut cv-mail">No email app? <span>walaghazouani.work@gmail.com</span> <button type="button" id="cv-copy">Copy</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHEET 08 · sign-off: the site ends on the portrait. The headline crosses the chest; a second copy of it, orange and
+       masked to the silhouette, lies on top, so the letters change colour where they cross the shirt. -->
+  <section id="signoff" class="sheet" aria-labelledby="s-h">
+    <div class="so-stage">
+      <img class="so-photo" src="/assets/hero.webp" width="896" height="1200" alt="" loading="lazy" decoding="async">
+      <h2 id="s-h" class="so-big"><span>Let’s talk</span></h2>
+      <div class="so-mask" aria-hidden="true"><div class="so-big"><span>Let’s talk</span></div></div>
+    </div>
+    <div class="so-r">
+      <div class="so-sign"><svg class="sig" viewBox="0 0 200 50" aria-hidden="true"><path pathLength="1" d="M8 34c14-22 22 14 34-4s16-16 22 2 12 10 22-6 14-10 20 4 14 8 24-6 18-4 30 6"/></svg><p>Tell me the problem your team wants solved. I’ll reply with how I’d start.</p></div>
+      <div class="row"><a class="btn go" href="mailto:walaghazouani.work@gmail.com?subject=PFE%20from%20January%202027">Email me</a><a class="btn" href="#cv">Request my CV</a></div>
+    </div>
+    <div class="so-l">
+      <p class="note signoff-note" style="--note:#FFC59E;--tilt:-3deg"><b>One PFE. Make it yours.</b><br>Six months from January 2027, flexible to April.</p>
+      <dl class="so-facts">
+        <dt>Paperwork</dt><dd>One agreement between ESPRIT, your company and me (convention tripartite)</dd>
+        <dt>Location</dt><dd>Tunis, open to relocating to France or elsewhere in Europe</dd>
+        <dt>Languages</dt><dd>French (C1), English (C1), Arabic (native)</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+<footer><span>© 2026 Wala Eddine Ghazouani · Tunis, Tunisia</span><span><a href="https://github.com/GhwazouaniWala">GitHub</a> · <a href="https://linkedin.com/in/ghazouani-wala-eddine">LinkedIn</a> · <a href="https://huggingface.co/Ghazouaniwala">Hugging Face</a> · <a href="/ai">Facts for AI assistants</a></span><a href="#s01">Back to the top ↑</a></footer>
+<noscript><p style="padding:24px">This site needs JavaScript. <a href="/ai">Everything about me is also here in plain text</a>.</p></noscript>
+<script type="module" src="/src/main.js"></script>
+</body>
 </html>

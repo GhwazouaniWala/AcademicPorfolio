@@ -1,0 +1,23 @@
+/* ---------- the wall (src/walls.js): dark mode's painted studio walls under one warm lamp ---------- */
+.wall{position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--bg);
+  /* the light page keeps the soft darkening toward its corners that the 3D world used to draw */
+  background-image:radial-gradient(120% 110% at 50% 45%,transparent 55%,rgba(60,48,30,.07))}
+.wall i{display:none}
+:root[data-theme=dark] body{background:transparent}
+:root[data-theme=dark] .wall{background:var(--bg)}
+/* the lamp hangs at the top right, by the cord: the wall is lit there and falls into shade at the opposite corner */
+:root[data-theme=dark] .wall i{display:block;position:absolute;inset:0;opacity:0;
+  background:radial-gradient(95% 115% at 80% -12%,var(--lit),transparent 72%),linear-gradient(200deg,var(--paint) 30%,var(--shade))}
+:root[data-theme=dark] .wall i.on{opacity:1;z-index:1}
+.mo .wall i{transition:opacity 1.5s ease}
+/* a little plaster grain, so the gradients don't show steps */
+:root[data-theme=dark] .wall::after{content:"";position:absolute;inset:0;z-index:2;opacity:.6;mix-blend-mode:soft-light;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* each paint, in the lamp's light, plain, and in shade */
+.wall [data-paint=pine]{--lit:oklch(.42 .075 158);--paint:oklch(.3 .058 165);--shade:oklch(.21 .042 170)}
+.wall [data-paint=sea]{--lit:oklch(.44 .075 200);--paint:oklch(.32 .062 210);--shade:oklch(.23 .046 216)}
+.wall [data-paint=blue]{--lit:oklch(.46 .1 238);--paint:oklch(.35 .09 244);--shade:oklch(.25 .068 247)}
+.wall [data-paint=olive]{--lit:oklch(.45 .075 112);--paint:oklch(.33 .058 116);--shade:oklch(.23 .042 120)}
+.wall [data-paint=brick]{--lit:oklch(.47 .12 40);--paint:oklch(.38 .105 36);--shade:oklch(.27 .078 32)}
+.wall [data-paint=teal]{--lit:oklch(.45 .075 182);--paint:oklch(.33 .062 186);--shade:oklch(.24 .046 190)}
+.wall [data-paint=ember]{--lit:oklch(.49 .125 46);--paint:oklch(.37 .11 38);--shade:oklch(.25 .08 32)}

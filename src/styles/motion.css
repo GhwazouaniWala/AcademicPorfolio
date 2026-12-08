@@ -1,0 +1,31 @@
+/* motion-only helpers (everything under .mo exists only while motion is on) */
+.ch{display:inline-block}.wd{display:inline-block;white-space:nowrap}.w{display:inline-block;overflow:clip;overflow-clip-margin:.3em;vertical-align:bottom;padding-bottom:.08em}.w>span{display:inline-block}
+#prog{display:none;position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--acc);transform-origin:left;transform:scaleX(0)}.mo #prog{display:block}
+.hint{margin:0}
+/* camera cuts (src/motion/camera.js): the page moves like a camera between places instead of scrolling */
+header{view-transition-name:site-header}
+::view-transition-group(site-header){animation:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.85s;animation-timing-function:cubic-bezier(.7,0,.2,1);transform-origin:50% 45%;mix-blend-mode:normal}
+html[data-cut=down]::view-transition-old(root){animation-name:cam-push-through}
+html[data-cut=down]::view-transition-new(root){animation-name:cam-from-depth}
+html[data-cut=up]::view-transition-old(root){animation-name:cam-pull-back}
+html[data-cut=up]::view-transition-new(root){animation-name:cam-from-front}
+@keyframes cam-push-through{to{transform:scale(1.22) translateY(-3%);opacity:0;filter:blur(12px)}}
+@keyframes cam-from-depth{from{transform:scale(.8) translateY(7%);opacity:0;filter:blur(8px)}}
+@keyframes cam-pull-back{to{transform:scale(.8) translateY(6%);opacity:0;filter:blur(12px)}}
+@keyframes cam-from-front{from{transform:scale(1.2) translateY(-4%);opacity:0;filter:blur(8px)}}
+/* a project's page: a sheet with a tilted edge slides up over the page, which dims and moves back; closing, it slides down */
+html:is([data-cut=sheet],[data-cut=unsheet])::view-transition{background:#0c0d0f}
+html:is([data-cut=sheet],[data-cut=unsheet])::view-transition-group(root){animation:none}
+html:is([data-cut=sheet],[data-cut=unsheet])::view-transition-old(root),html:is([data-cut=sheet],[data-cut=unsheet])::view-transition-new(root){animation:none;animation-duration:1.05s;animation-timing-function:cubic-bezier(.7,0,.16,1);animation-fill-mode:both;transform-origin:50% 0}
+html[data-cut=sheet]::view-transition-old(root){animation-name:sheet-under}
+html[data-cut=sheet]::view-transition-new(root){animation-name:sheet-over}
+html[data-cut=unsheet]::view-transition-old(root){animation-name:sheet-over;animation-direction:reverse;animation-duration:.95s;z-index:1}
+html[data-cut=unsheet]::view-transition-new(root){animation-name:sheet-under;animation-direction:reverse;animation-duration:.95s}
+@keyframes sheet-under{to{transform:translateY(-15%);opacity:.42}}
+@keyframes sheet-over{from{transform:translateY(26%);clip-path:polygon(0 76%,100% 106%,100% 140%,0 140%)}to{transform:none;clip-path:polygon(0 0,100% 0,100% 140%,0 140%)}}
+/* sign-off signature */
+.sig{width:100%;max-width:200px;display:block}.sig path{fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-dasharray:1}
+.mo tr.next td:first-child{animation:pend 1.6s ease-in-out infinite}@keyframes pend{50%{opacity:.3}}
+/* the hero's text drifts up and out as the pinned hero is scrolled past (--fade 0..1, set by motion/index.js) */
+.mo #s01 :is(.eb,h1,.tag,.proof,.mut,.row){opacity:calc(1 - var(--fade,0));translate:0 calc(var(--fade,0) * -70px)}

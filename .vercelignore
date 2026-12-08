@@ -1,0 +1,4 @@
+capture/
+# the CV is sent by hand, never published
+public/cv
+**/*CV*.pdf
