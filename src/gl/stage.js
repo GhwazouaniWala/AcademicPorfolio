@@ -39,6 +39,7 @@ function init() {
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); views.forEach(v => v.onLost && v.onLost()); });
   prefs.on(() => { dirty = true; start(); });
   document.documentElement.classList.add('gl-on');
+  addEventListener('resize', start);
 }
 
 function frame(now) {
@@ -66,7 +67,8 @@ function frame(now) {
       if (f < .995) { fadeMat.opacity = Math.max(0, f); renderer.autoClear = false; renderer.render(fadeScene, fadeCam); renderer.autoClear = true; }
     }
   }
-  if (moving && views.size) start();
+  // nothing on screen: stop until the page scrolls (else it measures every view every frame for nothing)
+  if (moving && views.size && [...views].some(v => v.visible)) start();
 }
 function start() { if (!raf && renderer) raf = requestAnimationFrame(frame); }
 

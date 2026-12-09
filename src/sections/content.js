@@ -18,7 +18,6 @@ export function renderReel() {
 
 /* revisions, models, certificates */
 export function renderTables() {
-  $('revbody').innerHTML = REVISIONS.map(r => `<tr class="${r[3] ? 'next' : ''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
   if (MODELS.length) $('models-body').innerHTML = MODELS.map(m => `<tr><td>${m.name}</td><td>${m.task}</td><td><a href="${m.url}">${m.url.replace(/^https?:\/\//, '')}</a></td></tr>`).join('');
   if (CERTIFICATES.length) $('certs-body').innerHTML = CERTIFICATES.map(c => `<tr><td>${c.verify ? `<a href="${c.verify}">${c.title} ↗</a>` : c.title}</td><td>${c.issuer}</td><td>${c.date || '—'}</td></tr>`).join('');
 }

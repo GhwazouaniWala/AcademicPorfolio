@@ -10,7 +10,10 @@
 //   N … N+OUTRO   the last card lies down and the camera climbs back to the bird's-eye
 // So between two projects the camera stays in front and the cards do the moving (7 Dec 2026: "make the transition
 // between projects smoother"). The text changes at the whole numbers, in the middle of each hand-over.
-export const PH = { in: .13, flip: .37, back: .49, deal: .87 };
+import { PHONE } from '../gl/support.js';
+// phones: the fronts only. No turning over and no steps (they didn't fit the screen); the diagram is in the case study
+export const FLIPS = !PHONE;
+export const PH = FLIPS ? { in: .13, flip: .37, back: .49, deal: .87 } : { in: .2, flip: .79, back: .8, deal: .79 };
 export const INTRO = .3, RISE = .24, FALL = .24, OUTRO = .3;
 export const FRONT_C = .32; // where "show this project" lands: its front, the proof played
 

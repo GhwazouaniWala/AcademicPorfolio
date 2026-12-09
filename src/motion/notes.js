@@ -7,6 +7,7 @@
 // tween transforms on these elements: it would fold `rotate` into its own transform while it runs.
 // With motion off nothing runs and the CSS rest tilt stays.
 import { prefs } from '../prefs.js';
+import { PHONE } from '../gl/support.js'; // phones: paper doesn't sway with the scroll (a style write per note per frame)
 import { spring } from './spring.js';
 import { sound } from '../sound.js';
 
@@ -28,7 +29,7 @@ function frame(now) {
   items.forEach(s => {
     if (!s.vis) return;
     // the page accelerates, the paper lags: a kick proportional to the change in scroll speed
-    if (Math.abs(dv) > 40) s.sp.kick(clamp(-dv * .03 * s.side * s.weight, -90, 90));
+    if (!PHONE && Math.abs(dv) > 40) s.sp.kick(clamp(-dv * .03 * s.side * s.weight, -90, 90));
     const target = s.drag ? s.dragTo : s.hover ? 0 : s.rest;
     const x = s.sp.step(target, dt), yy = s.ty.step(0, dt);
     if (Math.abs(x - s.written) > .01) { s.el.style.setProperty('--rot', x.toFixed(2) + 'deg'); s.written = x; }

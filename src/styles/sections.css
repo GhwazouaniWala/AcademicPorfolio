@@ -202,24 +202,19 @@
 .mo .tool.lift{transform:translateZ(30px) translateY(-6px)}
 .mo .tool:hover{transform:translateZ(14px)}
 
-/* ---------- path: binder of real paper pages (3D only; the table is the still version) ---------- */
-.binder{display:none}
-.mo .binder{display:block;position:relative;height:min(48vh,380px);max-width:660px;margin-left:38px;perspective:1700px;transform-style:preserve-3d;cursor:pointer;pointer-events:none}
-.binder .page{pointer-events:auto} /* the pages lie just behind the binder's own plane, which would catch their clicks */
-.binder .rings{position:absolute;left:-30px;top:9%;bottom:9%;display:flex;flex-direction:column;justify-content:space-between;z-index:300}
+/* ---------- path: one sheet of binder paper, held by its rings (src/sections/binder.js) ---------- */
+.binder{position:relative;max-width:1040px;margin-left:30px;border-radius:18px;background:#fffdf9;color:#16171A;box-shadow:0 2px 4px rgba(22,23,26,.06),0 30px 50px -30px rgba(22,23,26,.45)}
+.binder .rings{position:absolute;left:-26px;top:9%;bottom:9%;display:flex;flex-direction:column;justify-content:space-between}
 .binder .rings i{width:40px;height:16px;border-radius:10px;background:linear-gradient(#f7f8fa,#a6abb3 45%,#e9ebee 55%,#8e939b);box-shadow:0 2px 4px rgba(0,0,0,.25)}
-.page{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d}
-.page .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:clamp(20px,3vw,36px);display:grid;align-content:start;gap:12px;
-  background:#fffdf9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  box-shadow:0 1px 0 var(--btn-in) inset,0 2px 4px rgba(22,23,26,.06),0 30px 50px -30px rgba(22,23,26,.35);border:1px solid rgba(22,23,26,.06)}
-.page .back{transform:rotateY(180deg);background-color:#f8f6f1}
-.page .rev{font:500 13px var(--mono);color:var(--acc-ink)}
-.page .when{font:700 clamp(30px,4vw,48px)/1 var(--head);letter-spacing:-.03em}
-.page p{font-size:18px;max-width:40ch}
-.page p b{display:block;font:700 22px/1.2 var(--head);letter-spacing:-.02em;margin-bottom:4px}
-.page .btn{justify-self:start}.page .btn:not(.go){border:1px solid rgba(20,18,30,.14);color:#16171A}
-.page .pgno{position:absolute;right:18px;bottom:14px;font:12px var(--mono);color:var(--mute)}
-.page .signline{margin-top:20px;border-bottom:1.5px solid var(--ink);width:min(260px,70%);padding-bottom:4px;font:500 11px var(--mono);color:var(--mute);text-transform:uppercase}
+.binder ol{list-style:none;margin:0;padding:10px clamp(22px,3vw,40px) 10px clamp(34px,4vw,56px)}
+.binder li{display:grid;grid-template-columns:190px minmax(0,1fr) auto;gap:6px 28px;align-items:center;padding:18px 0}
+.binder li+li{border-top:1px solid rgba(22,23,26,.1)}
+.binder .when{font:700 20px/1.2 var(--head);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.binder b{font:700 19px/1.25 var(--head);letter-spacing:-.015em}
+.binder .rev{margin-left:10px;font-size:14px;color:#B23A08}
+.binder p{margin-top:3px;font-size:16px;line-height:1.45;color:#4c5058}
+.binder .btn:not(.go){background:#fff;border:1px solid rgba(20,18,30,.16);color:#16171A;white-space:nowrap}
+@media (max-width:820px){.binder{margin-left:14px}.binder .rings{left:-20px}.binder .rings i{width:32px;height:13px}.binder ol{padding:4px 18px 8px 28px}.binder li{grid-template-columns:minmax(0,1fr);padding:16px 0}.binder .when{font-size:15px;color:#4c5058;letter-spacing:0}.binder .btn{justify-self:start;min-height:40px;margin-top:4px}}
 
 /* ---------- CV: keycap QR (3D) over a DOM QR (fallback, and what decoding tests read) ---------- */
 .cvgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}

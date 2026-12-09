@@ -1,0 +1,44 @@
+/* The calm phone version: the same site, with fewer things on a small screen. Loaded last, so it wins. */
+.m-only{display:none}
+/* the buttons over the project scene stay readable when a white card passes behind them */
+.hud-ctl :is(.btn,button):not(.go){background:color-mix(in srgb,var(--room) 94%,var(--ink));box-shadow:0 0 0 1px var(--line)}
+/* phones and tablets with touch: the projects scroll in normally, their cards show the front only */
+.phone .ch-stages,.phone .hud-ctl #ch-stepbtn{display:none}
+.gl-on.mo.phone .about-run{margin-bottom:0}.gl-on.mo.phone .about-run::after{display:none}.gl-on.mo.phone #about{position:relative;top:auto}
+.gl-on.mo.phone .chapters{box-shadow:none}
+
+@media (max-width:820px){
+  /* header: name, light switch, language, menu */
+  .m-only{display:inline-flex}
+  header{flex-wrap:nowrap}header #sound,header .row .btn.go{display:none}
+  header :is(#lang,#menu){min-height:44px}header .row{margin-right:34px} /* room for the cord, which hangs at the right */
+  header.open nav{display:grid;gap:0;position:absolute;left:0;right:0;top:100%;padding:6px 16px 16px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 30px 40px -24px rgba(0,0,0,.45)}
+  header nav a{padding:13px 0;font-size:19px;font-weight:600;border-bottom:1px solid var(--line)}
+  header .row{gap:6px}header #motion{min-height:44px}
+
+  .sheet{padding-block:48px;gap:22px}
+  .sh>.eb,.qr-say,#modeltable,#wtable,#certtable{display:none}
+
+  /* hero: the name, the face, the pitch and the buttons on the first screen */
+  #s01{padding-top:18px;gap:12px}
+  #s01 .eb{padding-right:0}
+  #s01 h1{font-size:clamp(38px,11.4vw,64px)}
+  #s01 .reveal{width:min(84%,38svh,460px);margin:-9% 0 -6.5svh;-webkit-mask-image:linear-gradient(#000 70%,transparent 87%);mask-image:linear-gradient(#000 70%,transparent 87%)}
+  #s01 .tag{position:relative;z-index:1;font-size:16px;line-height:1.45}#s01 .tag b{font-size:22px}
+  #s01 .row{order:5}#s01 .proof{order:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}#s01 .mut{order:7}
+  #s01 .row .btn{flex:1 1 0;white-space:nowrap;padding:0 12px}
+  #s01 .rv-hint{bottom:27%;font-size:12.5px;padding:10px 12px 9px}
+
+  /* more projects: a list, no pictures */
+  .more-thumb{display:none!important}.more-row{padding:18px 0!important}
+  /* models: the three cards, without the pictures */
+  .hf-prev,.hf-top,.hf-tabs{display:none!important}.hf-profile{padding-block:16px 4px}
+  /* skills: the fields; the tools on demand. Flat, so the board stays inside its own section */
+  #skills>.mut,#peg-projects{display:none}
+  .mo .pegboard{transform:none}.pegboard{padding:24px 16px}
+  .pegboard:not(.all) :is(.tool:not(.field),.peg-rail){display:none}
+  #peg-all{justify-self:start}
+  #cert-filter{display:none}
+  .cert-icon{width:92px!important;height:92px!important}
+  #qrcard{display:none}
+}

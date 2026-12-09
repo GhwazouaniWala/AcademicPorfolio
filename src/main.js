@@ -1,9 +1,11 @@
+import { boot } from './boot.js';
 import { t, translatePage, initLang } from './i18n.js';
 import './styles/base.css';
 import './styles/motion.css';
 import './styles/sections.css';
 import './styles/walls.css';
 import './styles/about.css';
+import './styles/phone.css';
 import { initWalls } from './walls.js';
 import { prefs } from './prefs.js';
 import { renderReel, renderTables, renderWhere, splitHeadings, initSignoff } from './sections/content.js';
@@ -23,8 +25,9 @@ import { initHero } from './hero/loader.js';
 import { initNotes } from './motion/notes.js';
 import { initCameraCuts } from './motion/camera.js';
 import { initSmoothScroll, jump } from './motion/smooth.js';
+import { initMenu } from './sections/menu.js';
 import { initCord } from './motion/cord.js';
-import { GL_OK } from './gl/support.js';
+import { GL_OK, PHONE } from './gl/support.js';
 import { sound } from './sound.js';
 
 // placeholders (SLOT captions) never ship: they exist in `npm run dev` only
@@ -37,7 +40,7 @@ translatePage();    // before anything reads or splits the page's text
 initWalls();        // dark mode's painted walls, behind everything
 initSmoothScroll(); // Lenis momentum scrolling, synced with GSAP
 // the depth world behind the page: the camera flies through it as you scroll (loaded after the page is up)
-if (GL_OK) { if (window.requestIdleCallback) requestIdleCallback(loadWorld, { timeout: 1500 }); else setTimeout(loadWorld, 600); }
+if (GL_OK && !PHONE) { if (window.requestIdleCallback) requestIdleCallback(loadWorld, { timeout: 1500 }); else setTimeout(loadWorld, 600); }
 function loadWorld() { import('./gl/world.js').then(m => m.createWorld()).catch(e => console.warn('Depth world unavailable.', e)); }
 
 renderReel();     // card list: the no-WebGL fallback for the chapters
@@ -76,4 +79,6 @@ initMotion(chapters);
 initCameraCuts();   // in-page links move like a camera (View Transitions)
 initHero();
 initLang(jump);   // the EN / FR switch
+initMenu();       // phones: the menu
 initCord();       // the pull-cord light switch (dark mode)
+boot();           // lift the loading screen once the fonts and the portrait are ready

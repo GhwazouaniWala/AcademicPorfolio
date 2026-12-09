@@ -3,6 +3,7 @@
 // Deliberately no purple and no coloured glows: that look says "made by AI" (Wala, 8 Dec 2026).
 // Two layers take turns: the hidden one is painted with the next colour, then fades in over the other (so a change costs
 // one repaint, not one per frame).
+import { PHONE } from './gl/support.js';
 const PAINT = { s01: 'pine', work: 'pine', more: 'sea', teardown: 'sea', about: 'pine', models: 'blue', skills: 'olive', roles: 'brick', revs: 'pine', certs: 'blue', cv: 'sea', signoff: 'ember' };
 // the project scene: the wall (which shows through the header) matches the room of the project on screen
 const ROOMS = { solace: 'teal', claimshield: 'blue', autopilot: 'brick' };
@@ -16,7 +17,7 @@ export function initWalls() {
   const [a, b] = wall.children;
   let front = a;
   show = () => {
-    const paint = (here === 'work' && room) || PAINT[here] || 'pine';
+    const paint = PHONE ? (here === 'signoff' ? 'ember' : 'pine') : (here === 'work' && room) || PAINT[here] || 'pine';
     if (front.dataset.paint === paint) return;
     const next = front === a ? b : a;
     next.dataset.paint = paint; next.offsetWidth; // painted before it fades in

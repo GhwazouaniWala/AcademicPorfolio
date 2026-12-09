@@ -18,7 +18,7 @@ import { setRoom } from '../walls.js';
 import { sound } from '../sound.js';
 import { swingNote } from '../motion/notes.js';
 import { glide, jump, lenis } from '../motion/smooth.js';
-import { PH, INTRO, OUTRO, FRONT_C, changeStart, changeEnd, stepOf, stageC } from './deckphase.js';
+import { PH, INTRO, OUTRO, FRONT_C, FLIPS, changeStart, changeEnd, stepOf, stageC } from './deckphase.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 CustomEase.create('cine', '0.16,1,0.3,1');
@@ -27,7 +27,7 @@ const $ = id => document.getElementById(id);
 const hex = c => '#' + c.toString(16).padStart(6, '0');
 const pad = n => String(n).padStart(2, '0');
 const coarse = matchMedia('(pointer:coarse)').matches;
-const SPAN = 170; // % of the screen's height scrolled per project
+const SPAN = FLIPS ? 145 : 85; // % of the screen's height scrolled per project
 const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 
 /** change a line of text: the old one rolls out as the new one rolls in. by: 'chars' | 'lines' | '' (all at once) */
@@ -137,7 +137,8 @@ export function createDeckController() {
   }
   function nextStage() { // motion off: front → each step on the back → the next project
     const s = list[ci], n = s.steps.length, kk = stepOf(s, c);
-    if (n && c < PH.back) show(ci, stageC(n, 0));
+    if (!FLIPS) goCard(ci + 1);
+    else if (n && c < PH.back) show(ci, stageC(n, 0));
     else if (n && kk >= 0 && kk < n - 1) show(ci, stageC(n, kk + 1));
     else goCard(ci + 1);
   }

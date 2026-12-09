@@ -66,7 +66,7 @@ export function createWorld() {
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const bag = list => { let b = []; return () => (b.length ? b : b = shuffle([...list])).pop(); };
   const nextKind = bag(DOMAIN), nextNote = bag(WORDS), nextColor = bag(PALETTE);
-  const count = PHONE ? 26 : 50;
+  const count = PHONE ? 26 : 22;
   function add(obj, x, y, z, side, { tick = null, spin = false, size = 1, calm = 1 } = {}) {
     // each one faces the reader, turned a little toward the middle, and sways; only the cubes turn all the way round
     const g = new THREE.Group(); obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); g.add(obj); scene.add(g);
@@ -79,7 +79,7 @@ export function createWorld() {
   const thing = (kind, color, x, y, size) => { const d = 11.2, hh = d * Math.tan(30 * Math.PI / 180), { obj, tick, spin } = buildDomain(kind, color); add(obj, x * hh * camera.aspect, y * hh + .3, 2.2 - d, Math.sign(x), { tick, spin, size, calm: .5 }); };
   if (!PHONE) (innerWidth < 1100 // tablets: the text runs under the portrait, so they sit on either side of it
     ? [['net', 0xe2a21b, -.7, .16, 1.1], ['robot', ORANGE, .72, .06, 1.1]]
-    : [['net', 0xe2a21b, camera.aspect < 1.65 ? -.17 : -.23, .6, 1.8], ['chip', 0x3b6fd6, -.8, -.74, 1.75], ['robot', ORANGE, camera.aspect < 1.65 ? .84 : .76, -.54, 1.6], ['attention', 0x3b6fd6, .66, -.9, 1.5]]).forEach(o => thing(...o));
+    : [['chip', 0x3b6fd6, -.8, -.74, 1.4], ['robot', ORANGE, camera.aspect < 1.65 ? .84 : .76, -.6, 1.4]]).forEach(o => thing(...o));
   // the rest of the way: down both sides, clear of the middle of the page
   const near = PHONE ? .34 : 1; // a phone's screen is a narrow strip of this space
   for (let i = 0; i < count; i++) {

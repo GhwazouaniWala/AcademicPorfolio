@@ -17,7 +17,7 @@ import { sound } from '../../sound.js';
 import { prefs } from '../../prefs.js';
 import { theme, roomColor } from '../../theme.js';
 import { PHONE } from '../support.js';
-import { PH, INTRO, OUTRO, clamp, smooth, proofOf, changeStart, changeEnd, stepOf } from '../../sections/deckphase.js';
+import { PH, FLIPS, INTRO, OUTRO, clamp, smooth, proofOf, changeStart, changeEnd, stepOf } from '../../sections/deckphase.js';
 import { W, H, T, PW, PHt, TW, TH, FH, FB, FM, IMG, canvasTex, drawFront, drawBack, layoutBack, cardBody, flex } from '../cardprint.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -33,7 +33,7 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
   const canvas = document.createElement('canvas'); canvas.className = 'deck-canvas'; canvas.setAttribute('aria-hidden', 'true'); el.prepend(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: PHONE, stencil: false, depth: PHONE, powerPreference: 'high-performance' });
   // phones draw straight to the screen, sharp and with smoothed edges (cheap on their chips, where passes are not)
-  let ratio = Math.min(devicePixelRatio, PHONE ? 2 : 1.25); renderer.setPixelRatio(ratio);
+  let ratio = Math.min(devicePixelRatio, PHONE ? 1.75 : 1.25); renderer.setPixelRatio(ratio);
   if (PHONE) renderer.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(roomColor()); scene.fog = new THREE.Fog(roomColor(), 16, 38);
   const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), .03).texture; pmrem.dispose();
@@ -100,7 +100,7 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
     wide = camera.aspect >= 1.15; tan = 2 * Math.tan(camera.fov * PI / 360);
     dF = Math.max(H / (wide ? .79 : .45) / tan, W / (wide ? .727 : .86) / (tan * camera.aspect));  // the card standing, filling most of the frame
     dN = Math.max(1.0 / tan, (wide ? 1.35 : W / .94) / (tan * camera.aspect)); // (phones: the whole width of the card)                   // one stage of the diagram, its name large
-    dS = W / (.6 * tan * camera.aspect);                                       // wide screens: the card's width in 60% of the frame
+    dS = W / (.5 * tan * camera.aspect);                                       // wide screens: the card's width in half the frame, clear of the text
     slots.length = 0;
     // wide: a row behind the standing card, kept to the right so it stays clear of the text
     const mid = wide ? 1 : 0;
@@ -110,7 +110,7 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
     bird.tgt.set(wide ? mid - .06 * d * tan * camera.aspect : 0, 0, (wide ? -1.2 : -.8) - d * tan * (wide ? .12 : .1));
     bird.pos.copy(V(0, .92, .4).normalize().multiplyScalar(d)).add(bird.tgt);
     // wide screens: the standing card sits right of centre, leaving the left of the frame to the text
-    off.set(wide ? -Math.min(1.3, dF * tan * camera.aspect * .19) : 0, wide ? -.1 : .06, 0);
+    off.set(wide ? -Math.min(1.3, dF * tan * camera.aspect * .19) : 0, wide ? -.1 : -.32, 0);
     dirty = true;
   }
 
@@ -137,7 +137,7 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
     if (j === S.i) place(cd, 1, PI * smooth(clamp((S.c - PH.flip) / (PH.back - PH.flip))), 0, 0, 0, .35); // up; it turns itself over
     else if (j === S.a) { // lying down: it carries on turning, back to its front, and settles face up in its place, behind
       const u = S.b === N ? S.t : clamp(S.t / .86), e = smooth(u);
-      place(cd, 1 - e, mix(PI, 2 * PI + cd.yaw, e), -PI / 2 * smooth(clamp((u - .1) / .9)), -.3, .1, -.5);
+      place(cd, 1 - e, mix(FLIPS ? PI : 2 * PI, 2 * PI + cd.yaw, e), -PI / 2 * smooth(clamp((u - .1) / .9)), -.3, .1, -.5);
     } else if (j === S.b) { // getting up, from behind, while the one before lies down
       const u = S.a < 0 ? S.t : clamp((S.t - .14) / .86), e = smooth(u);
       place(cd, e, mix(cd.yaw, 0, e) - Math.sin(PI * e) * .45, -PI / 2 * (1 - smooth(clamp(u / .92))), .3, .2, .45);
@@ -213,7 +213,7 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
     s.nodes.forEach(id => { const o = cd.back.by[id]; if (!o) return; x0 = Math.min(x0, o.x - o.w / 2); x1 = Math.max(x1, o.x + o.w / 2); y0 = Math.min(y0, o.y - o.h / 2); y1 = Math.max(y1, o.y + o.h / 2); });
     const gw = (x1 - x0) / TW * PW, gh = (y1 - y0) / TH * PHt, gy = (.5 - (y0 + y1) / 2 / TH) * PHt;
     const d = Math.min(dF, Math.max(wide ? dS : dN, gh / ((wide ? .6 : .4) * tan), gw / ((wide ? .5 : .86) * tan * camera.aspect)));
-    outT.set(P.x + (wide ? -d * tan * camera.aspect * .16 : 0), P.y + gy + (wide ? 0 : d * tan * .07), P.z + T / 2); // phones: lower, clear of the text above
+    outT.set(P.x + (wide ? -d * tan * camera.aspect * .22 : 0), P.y + gy + (wide ? 0 : d * tan * .07), P.z + T / 2); // phones: lower, clear of the text above
     outP.copy(outT); outP.y += .12 * d / dN; outP.z += d;
   }
   function holdShot(i, c, outT, outP) {
@@ -236,7 +236,7 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
     const up = S.a < 0 && !S.trip, down = S.b < 0 || S.b >= N, e = smooth(S.t);
     if (S.trip) { tA.copy(S.t0); pA.copy(S.p0); over = S.o0 * (1 - e); }
     else if (up) { tA.copy(bird.tgt); pA.copy(bird.pos); over = 1 - e; }
-    else stepShot(cards[S.a], 99, tA, pA);
+    else if (FLIPS) stepShot(cards[S.a], 99, tA, pA); else frontShot(1, tA, pA);
     if (down) { gTgt.copy(bird.tgt); gPos.copy(bird.pos); over = Math.max(over, e); } else frontShot(0, gTgt, gPos);
     gTgt.lerpVectors(tA, rel.copy(gTgt), e); gPos.lerpVectors(pA, rel.copy(gPos), e);
     // between two cards the camera only breathes: back a little and up a little, to see the one lie down and the other get up

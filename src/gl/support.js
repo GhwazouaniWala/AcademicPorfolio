@@ -1,5 +1,6 @@
 // Feature flags only, no Three.js: sections import this to decide whether to load the 3D stage lazily.
 export const PHONE = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
+if (PHONE) document.documentElement.classList.add('phone');
 export const GL_OK = (() => {
   if (new URLSearchParams(location.search).has('nogl')) return false;
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }

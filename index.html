@@ -26,13 +26,15 @@
 <script>try{var t=localStorage.getItem('theme');t=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;if(t==='dark')document.querySelector('meta[name=theme-color]').content='#0F2C23'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <!-- the language, before the first paint: ?lang=fr (a link to send), else the visitor's last choice, else English (src/i18n.js) -->
 <script>try{var l=new URLSearchParams(location.search).get('lang');if(l==='fr'||l==='en')localStorage.setItem('lang',l);l=l||localStorage.getItem('lang');if(l==='fr'){document.documentElement.lang='fr';document.documentElement.classList.add('tr-wait')}}catch(e){}</script>
-<style>.tr-wait body{visibility:hidden;animation:tr-show 0s 4s forwards}@keyframes tr-show{to{visibility:visible}}</style>
+<style>#boot{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:18px;background:#E8E2D7;color:#16171A;transition:opacity .45s,visibility .45s}[data-theme=dark] #boot{background:#0F2C23;color:#FCF6E9}#boot b{font:600 15px/1 ui-monospace,monospace;letter-spacing:.3em;padding-left:.3em}#boot>i{width:120px;height:2px;border-radius:2px;background:color-mix(in srgb,currentColor 16%,transparent);overflow:hidden}#boot>i>i{display:block;height:100%;width:100%;background:#E4501A;transform-origin:left;transform:scaleX(var(--p,.08));transition:transform .35s cubic-bezier(.3,0,.2,1)}#boot.done{opacity:0;visibility:hidden}.tr-wait #boot{visibility:visible}.tr-wait body{visibility:hidden;animation:tr-show 0s 4s forwards}@keyframes tr-show{to{visibility:visible}}</style>
 </head>
 <body>
+<!-- a short loading screen while the page sets itself up (src/boot.js removes it) -->
+<div id="boot" aria-hidden="true"><b>WG</b><i><i></i></i></div>
 <header>
   <a class="eb" id="brand" href="#s01" style="text-decoration:none">WG</a><i id="prog"></i>
-  <nav aria-label="Sections"><a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#roles">Roles</a><a href="#revs">Experience</a><a href="#cv">CV</a><a href="#signoff">Contact</a></nav>
-  <div class="row"><button id="motion" class="sw" type="button" aria-pressed="true" title="Motion"><i aria-hidden="true"></i><span>Motion</span></button><button id="sound" class="sw" type="button" aria-pressed="false" title="Sound"><i aria-hidden="true"></i><span>Sound</span></button><button id="lang" type="button"></button><a class="btn go" href="#signoff"><span class="h-long">Available </span><span>Jan 2027</span></a></div>
+  <nav id="nav" aria-label="Sections"><a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#roles">Roles</a><a href="#revs">Experience</a><a href="#cv">CV</a><a href="#signoff">Contact</a></nav>
+  <div class="row"><button id="motion" class="sw" type="button" aria-pressed="true" title="Motion"><i aria-hidden="true"></i><span>Motion</span></button><button id="sound" class="sw" type="button" aria-pressed="false" title="Sound"><i aria-hidden="true"></i><span>Sound</span></button><button id="lang" type="button"></button><a class="btn go" href="#signoff"><span class="h-long">Available </span><span>Jan 2027</span></a><button id="menu" class="m-only" type="button" aria-expanded="false" aria-controls="nav">Menu</button></div>
   <!-- the light switch: a pull cord hanging from the header (src/motion/cord.js) -->
   <button id="cord" class="cord" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Pull for the lights"><span class="cord-chain"></span><span class="cord-knob"></span></button>
 </header>
@@ -161,6 +163,7 @@
     <p class="mut">No self-rated skill bars here. Choose a project to see the skills behind it, or a skill to see exactly where I used it.</p>
     <div class="peg-projects row" id="peg-projects" role="group" aria-label="Projects"></div>
     <div class="pegwrap"><div class="pegboard" id="pegboard"></div></div>
+    <button type="button" class="m-only" id="peg-all" aria-expanded="false" aria-controls="pegboard">Show all tools</button>
     <details id="wtable"><summary class="eb">Show as a table</summary><div class="tw"><table><thead><tr><th>Skill</th><th>Used in</th></tr></thead><tbody id="where"></tbody></table></div></details>
   </section>
 
@@ -172,9 +175,8 @@
 
   <!-- SHEET 06 · revisions -->
   <section id="revs" class="sheet" aria-labelledby="r-h">
-    <div class="sh"><h2 id="r-h">Experience and education</h2><span class="eb">Scroll to turn the pages</span></div>
-    <div class="binder" id="binder" aria-hidden="true"></div>
-    <details id="revtable"><summary class="eb">Show as a table</summary><div class="tw"><table class="g"><thead><tr><th>What</th><th>When</th><th>Where</th></tr></thead><tbody id="revbody"></tbody></table></div></details>
+    <div class="sh"><h2 id="r-h">Experience and education</h2></div>
+    <div class="binder" id="binder"></div>
   </section>
 
   <!-- SHEET 07 · certificates -->
@@ -203,7 +205,7 @@
         <span class="eb" id="qr-label">LinkedIn · ghazouani-wala-eddine</span>
       </div>
       <div class="cvside">
-        <p>Hiring? Tell me who you are and what the role is, and I’ll send you my CV myself, in English or French. Prefer LinkedIn? Point your phone at the code.</p>
+        <p>Hiring? Tell me who you are and what the role is, and I’ll send you my CV myself, in English or French.<span class="qr-say"> Prefer LinkedIn? Point your phone at the code.</span></p>
         <div class="seg" role="group" aria-label="CV language"><i class="seg-thumb" aria-hidden="true"></i><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="fr" aria-pressed="false">Français</button></div>
         <div class="row"><a class="btn go" id="cv-ask" href="mailto:walaghazouani.work@gmail.com?subject=CV%20request">Request my CV</a><a class="btn" href="https://www.linkedin.com/in/ghazouani-wala-eddine/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
         <p class="mut cv-mail">No email app? <span>walaghazouani.work@gmail.com</span> <button type="button" id="cv-copy">Copy address</button></p>

@@ -11,7 +11,7 @@ ScrollTrigger.clearScrollMemory('manual'); // else each refresh hands scroll res
 const root = document.documentElement, $ = id => document.getElementById(id), on = () => root.classList.contains('mo');
 const fine = matchMedia('(pointer:fine)').matches;
 const CSS_VIEW = CSS.supports('animation-timeline: view()'); // scroll-driven CSS animations (Baseline since Firefox 159)
-let ctx = null, gallery = null, binderST = null;
+let ctx = null, gallery = null;
 const dollied = []; // sections moved by the camera transitions (styles reset when motion turns off)
 
 /* ---------- pointer-driven bits ---------- */
@@ -29,12 +29,6 @@ function wirePointer() {
     p.addEventListener('pointermove', e => { if (!on()) return; const r = p.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 7); rx(-((e.clientY - r.top) / r.height - .5) * 6); });
     p.addEventListener('pointerleave', () => { rx(0); ry(0); });
   });
-  // binder: tap or click turns to the next page
-  $('binder').addEventListener('click', e => {
-    if (!binderST || e.target.closest('a')) return;
-    const n = document.querySelectorAll('#binder .page').length - 1, k = Math.min(n, Math.floor(binderST.progress * n + .001) + 1);
-    scrollTo({ top: binderST.start + (binderST.end - binderST.start) * k / n, behavior: 'smooth' });
-  });
 }
 
 /* ---------- timelines ---------- */
@@ -50,13 +44,15 @@ function build() {
 
     // 01 · name rises letter by letter, the portrait rises in; scrolling on, the portrait leans in and fades while the
     // text drifts up and out (--fade, read by motion.css: it works whether or not the text blocks are boxes)
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, paused: !!$('boot') });
+    if ($('boot')) addEventListener('booted', () => tl.play(), { once: true }); // after the loading screen
     tl.from('#s01 .ch', { yPercent: 110, opacity: 0, stagger: .025, duration: .9 })
       .from('#s01 .eb, #s01 .tag, #s01 .proof, #s01 .mut, #s01 .row', { y: 20, opacity: 0, stagger: .08, duration: .7, clearProps: 'transform,opacity' }, .3)
       .from('#reveal .rv-photo, #reveal .rv-stack, #reveal .rv-logos', { y: 60, opacity: 0, duration: 1.2, clearProps: 'transform,opacity' }, .15)
       .from('#reveal .rv-hint', { opacity: 0, y: 10, duration: .6 }, 1.1);
     // the projects slide up over About as a rounded sheet, while it steps back (the sticking is CSS: about.css)
-    if (root.classList.contains('gl-on')) gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#work', start: 'top bottom', end: top, scrub: true, onUpdate: s => gallery.arrive(s.progress), onRefresh: s => gallery.arrive(s.progress) } })
+    if (PHONE) gallery.arrive(1); // phones: the projects simply scroll in
+    else if (root.classList.contains('gl-on')) gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#work', start: 'top bottom', end: top, scrub: true, onUpdate: s => gallery.arrive(s.progress), onRefresh: s => gallery.arrive(s.progress) } })
       .fromTo('#about', { scale: 1, opacity: 1 }, { scale: .92, opacity: .3 }, 0)
       .fromTo('.chapters', { scale: .9, borderRadius: 48 }, { scale: 1, borderRadius: 0 }, 0);
 
@@ -79,15 +75,6 @@ function build() {
     // roles: the badges drop from the rail on their lanyards, one after the other, and bounce to a stop
     gsap.from('#badges .bd-drop', { y: -620, duration: 1.7, stagger: .13, ease: 'elastic.out(.75,.62)', clearProps: 'transform', scrollTrigger: { trigger: '#badges', start: 'top 72%' } });
 
-    // 06 · binder: one page turns per stretch of scroll
-    const pages = gsap.utils.toArray('#binder .page');
-    if (pages.length) {
-      pages.forEach((p, i) => gsap.set(p, { z: -i * .8 })); // first page on top in the 3D stack
-      const bt = gsap.timeline({ scrollTrigger: { trigger: '#revs', start: top, end: `+=${pages.length * 40}%`, scrub: .5, pin: true } });
-      pages.slice(0, -1).forEach((p, i) => bt.to(p, { rotateY: -176, duration: 1, ease: 'power1.inOut' }, i));
-      binderST = bt.scrollTrigger;
-    }
-
     // 08 · the closing headline slides in across the portrait as the section arrives (its two copies move as one, so the
     // colour change sweeps through the letters), then the signature writes itself
     gsap.fromTo('.so-big > span', { x: () => innerWidth * .18 }, { x: 0, ease: 'none', scrollTrigger: { trigger: '#s-h', start: 'top bottom', end: '+=26%', scrub: .8, invalidateOnRefresh: true } });
@@ -103,7 +90,7 @@ function build() {
     // a blur filter on a whole section repaints it every frame, which is what made scrolling stutter).
     // The section's 3D views fade with it (gl/stage.js reads section._fade). Created after every pin above, so the
     // pins' extra scroll is already counted when these are measured.
-    gsap.utils.toArray('main > .sheet').filter(s => !['s01', 'work', 'about', 'revs', 'teardown'].includes(s.id)).forEach(sec => {
+    gsap.utils.toArray('main > .sheet').filter(s => !['s01', 'work', 'about', 'teardown'].includes(s.id)).forEach(sec => {
       // phones scroll on their own thread: moving whole sections from script on every frame lags behind it and shakes.
       // There, each block makes one short move as it arrives, and then it is left alone.
       if (PHONE) { if (!['more', 'roles', 'signoff'].includes(sec.id)) [...sec.children].slice(1).forEach(c => gsap.from(c, { y: 44, duration: .9, ease: 'power3.out', clearProps: 'transform', scrollTrigger: { trigger: c, start: 'top 96%', once: true } })); return; }
@@ -138,7 +125,7 @@ function build() {
 function unbuild() {
   if (ctx) ctx.revert();
   dollied.splice(0).forEach(({ sec: s }) => { s.style.transform = s.style.opacity = ''; s._fade = 1; s.classList.remove('dolly'); });
-  gallery.arrive(1); ctx = null; binderST = null; gallery.unbuild(); root.classList.remove('mo');
+  gallery.arrive(1); ctx = null; gallery.unbuild(); root.classList.remove('mo');
   $('brand').textContent = 'WG';
 }
 

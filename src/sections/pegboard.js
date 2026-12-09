@@ -1,5 +1,6 @@
 // Pegboard: every field and tool hangs on the board; pointing at a project lifts the tools it uses.
 import { t as tr } from '../i18n.js';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SYSTEMS } from '../data/systems.js';
 import { skillUses } from '../data/fields.js';
 import { openStage } from '../teardown/state.js';
@@ -17,7 +18,8 @@ export function initPegboard() {
   $('pegboard').innerHTML = skills.filter(k => k.field).map(tag).join('') + '<span class="peg-rail" aria-hidden="true"></span>' + skills.filter(k => !k.field).map(tag).join('');
   $('peg-projects').innerHTML = projs.map(s => `<button type="button" data-p="${s.id}" aria-pressed="false">${s.name}</button>`).join('');
 
-  const board = $('pegboard');
+  const board = $('pegboard'), all = $('peg-all');
+  all.addEventListener('click', () => { const on = board.classList.toggle('all'); all.setAttribute('aria-expanded', String(on)); all.textContent = tr(on ? 'Show fewer' : 'Show all tools'); ScrollTrigger.refresh(); });
   let locked = null;
   const lift = id => {
     board.classList.toggle('focus', !!id);
