@@ -9,7 +9,6 @@
 // covers the screen, and when the tab is hidden.
 import { t as tr } from '../i18n.js';
 import * as THREE from 'three';
-import { EffectComposer, RenderPass, EffectPass, ChromaticAberrationEffect, ToneMappingEffect, ToneMappingMode } from 'postprocessing';
 import { Sparkles, CameraShake } from '@pmndrs/vanilla';
 import { easing } from 'maath';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -40,13 +39,13 @@ export function createWorld() {
   let s = 13; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
   const canvas = document.createElement('canvas'); canvas.className = 'world-canvas'; canvas.setAttribute('aria-hidden', 'true');
   document.body.prepend(canvas);
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: PHONE, stencil: false, depth: PHONE, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, stencil: false, depth: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // the check makes the page wait for the graphics card
   // drawn at plain screen resolution with smoothed edges, and nothing heavier: ambient occlusion and refraction made it
   // the site's biggest GPU cost (24-38 ms a frame on an integrated GPU; see the 2026-12-03 measurements)
   renderer.setPixelRatio(1);
-  if (PHONE) { renderer.toneMapping = THREE.NeutralToneMapping; }
+  renderer.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x000000, .05); // see fog_fragment above
   const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), .03).texture; pmrem.dispose();
   const key = new THREE.DirectionalLight(0xffffff, 1.6), left = new THREE.DirectionalLight(0xffe8dc, .7), right = new THREE.DirectionalLight(0xffffff, 0), hemi = new THREE.HemisphereLight(0xffffff, 0xd8d2c8, .5);
@@ -93,14 +92,9 @@ export function createWorld() {
 
   /* ---------- effects ---------- */
   // (no depth of field: the fog already melts far objects into the page, and it was this canvas's biggest cost)
-  let composer = null, ca = null;
-  if (!PHONE) {
-    composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 4 });
-    composer.addPass(new RenderPass(scene, camera));
-    ca = new ChromaticAberrationEffect({ offset: new THREE.Vector2(), radialModulation: true, modulationOffset: .3 });
-    composer.addPass(new EffectPass(camera, ca,
-      new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL })));
-  }
+  // no post-processing pass either (Dec 2026): a full-window 4x multisampled pass with colour fringing on fast scrolls
+  // was a second full frame of work on every laptop frame; the renderer's own tone mapping does the rest
+  const composer = null, ca = null;
   const shake = new CameraShake(camera); Object.assign(shake, { maxYaw: .012, maxPitch: .01, maxRoll: .01, yawFrequency: .08, pitchFrequency: .08, rollFrequency: .06, intensity: 1 });
 
   /* ---------- section beats: where each section starts along the scroll ---------- */

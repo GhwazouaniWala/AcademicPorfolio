@@ -7,7 +7,6 @@
 // and the cards, the camera and (through onState) the text beside them are all worked out from `cur`, so they can't
 // drift apart. The timeline is in src/sections/deckphase.js.
 import * as THREE from 'three';
-import { EffectComposer, RenderPass, EffectPass, VignetteEffect, ToneMappingEffect, ToneMappingMode } from 'postprocessing';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { M, ORANGE, studioLights, contactShadow } from '../materials.js';
 import { buildPin } from '../notes.js';
@@ -31,10 +30,11 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
 
   /* ---------- renderer, scene ---------- */
   const canvas = document.createElement('canvas'); canvas.className = 'deck-canvas'; canvas.setAttribute('aria-hidden', 'true'); el.prepend(canvas);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: PHONE, stencil: false, depth: PHONE, powerPreference: 'high-performance' });
-  // phones draw straight to the screen, sharp and with smoothed edges (cheap on their chips, where passes are not)
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: false, depth: true, powerPreference: 'high-performance' });
+  // drawn straight to the screen, with smoothed edges; no post-processing pass (it cost a full extra frame of work):
+  // the tone mapping is the renderer's own and the vignette is a CSS gradient over the canvas (.deck-canvas + i.deck-vig)
   let ratio = Math.min(devicePixelRatio, PHONE ? 1.75 : 1.25); renderer.setPixelRatio(ratio);
-  if (PHONE) renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(roomColor()); scene.fog = new THREE.Fog(roomColor(), 16, 38);
   const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), .03).texture; pmrem.dispose();
   const camera = new THREE.PerspectiveCamera(32, 1, .1, 90);
@@ -43,11 +43,8 @@ export function createDeck(el, systems, { onOpen, onState } = {}) {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshStandardMaterial({ color: roomColor(), roughness: .95, metalness: 0 }));
   floor.rotation.x = -PI / 2; scene.add(floor);
 
-  const composer = PHONE ? null : new EffectComposer(renderer, { multisampling: PHONE ? 0 : 2, frameBufferType: THREE.HalfFloatType });
-  if (composer) composer.addPass(new RenderPass(scene, camera));
-  // (no ambient occlusion, depth of field or bloom: the contact shadows and the fog do their job at a fraction of the
-  // cost; no chromatic aberration either: it put coloured fringes on the cards' print whenever they moved)
-  if (composer) composer.addPass(new EffectPass(camera, new VignetteEffect({ offset: .32, darkness: .28 }), new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL })));
+  const composer = null;
+  if (!PHONE) { const v = document.createElement('i'); v.className = 'deck-vig'; v.setAttribute('aria-hidden', 'true'); canvas.after(v); }
 
   const draw = dt => composer ? composer.render(dt) : renderer.render(scene, camera);
 

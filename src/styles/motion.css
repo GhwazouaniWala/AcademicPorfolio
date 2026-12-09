@@ -10,10 +10,10 @@ html[data-cut=down]::view-transition-old(root){animation-name:cam-push-through}
 html[data-cut=down]::view-transition-new(root){animation-name:cam-from-depth}
 html[data-cut=up]::view-transition-old(root){animation-name:cam-pull-back}
 html[data-cut=up]::view-transition-new(root){animation-name:cam-from-front}
-@keyframes cam-push-through{to{transform:scale(1.22) translateY(-3%);opacity:0;filter:blur(12px)}}
-@keyframes cam-from-depth{from{transform:scale(.8) translateY(7%);opacity:0;filter:blur(8px)}}
-@keyframes cam-pull-back{to{transform:scale(.8) translateY(6%);opacity:0;filter:blur(12px)}}
-@keyframes cam-from-front{from{transform:scale(1.2) translateY(-4%);opacity:0;filter:blur(8px)}}
+@keyframes cam-push-through{to{transform:scale(1.22) translateY(-3%);opacity:0}}
+@keyframes cam-from-depth{from{transform:scale(.8) translateY(7%);opacity:0}}
+@keyframes cam-pull-back{to{transform:scale(.8) translateY(6%);opacity:0}}
+@keyframes cam-from-front{from{transform:scale(1.2) translateY(-4%);opacity:0}}
 /* a project's page: a sheet with a tilted edge slides up over the page, which dims and moves back; closing, it slides down */
 html:is([data-cut=sheet],[data-cut=unsheet])::view-transition{background:#0c0d0f}
 html:is([data-cut=sheet],[data-cut=unsheet])::view-transition-group(root){animation:none}
