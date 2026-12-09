@@ -51,7 +51,7 @@ export function markdown() {
     'AI / ML engineer and final-year engineering student at ESPRIT, Tunis. I build AI your team can trust: LLM agents, fine-tuned models and MLOps, with the code and the results open to check.',
     '## At a glance',
     list([
-      '**Looking for:** A 6-month PFE (final-year engineering internship), under an ESPRIT tripartite convention',
+      '**Looking for:** A 6-month PFE (final-year engineering internship)',
       '**Start:** January 2027, flexible to April 2027',
       '**Based in:** Tunis, Tunisia, open to relocation: France, Europe',
       '**Languages:** Arabic (native), French (C1), English (C1)',

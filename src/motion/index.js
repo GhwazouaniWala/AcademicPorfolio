@@ -75,6 +75,14 @@ function build() {
     // roles: the badges drop from the rail on their lanyards, one after the other, and bounce to a stop
     gsap.from('#badges .bd-drop', { y: -620, duration: 1.7, stagger: .13, ease: 'elastic.out(.75,.62)', clearProps: 'transform', scrollTrigger: { trigger: '#badges', start: 'top 72%' } });
 
+    // phones · Experience: the binder's pages turn one by one with the scroll (laptops: everything on one sheet)
+    const pages = gsap.utils.toArray('#flipbook .page');
+    if (pages.length) {
+      pages.forEach((p, i) => gsap.set(p, { z: -i * .8 })); // first page on top in the 3D stack
+      const bt = gsap.timeline({ scrollTrigger: { trigger: '#revs', start: top, end: `+=${pages.length * 45}%`, scrub: .5, pin: true } });
+      pages.slice(0, -1).forEach((p, i) => bt.to(p, { rotateY: -176, duration: 1, ease: 'power1.inOut' }, i));
+    }
+
     // 08 · the closing headline slides in across the portrait as the section arrives (its two copies move as one, so the
     // colour change sweeps through the letters), then the signature writes itself
     gsap.fromTo('.so-big > span', { x: () => innerWidth * .18 }, { x: 0, ease: 'none', scrollTrigger: { trigger: '#s-h', start: 'top bottom', end: '+=26%', scrub: .8, invalidateOnRefresh: true } });
