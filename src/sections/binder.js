@@ -1,10 +1,9 @@
-// Binder: experience and education, all on one sheet of binder paper, readable at a glance.
-// Phones: one page per entry, turned by the scroll (motion/index.js); the sheet is the still version (motion off).
+// Binder: experience and education. Motion on: one paper page per entry on rings, turned by the scroll (motion/index.js);
+// motion off: everything on one sheet of binder paper, readable at a glance (the still version).
 import { t as tr } from '../i18n.js';
 import { REVISIONS } from '../data/facts.js';
 import { SYSTEMS } from '../data/systems.js';
 import { openStage, nav } from '../teardown/state.js';
-import { PHONE } from '../gl/support.js';
 
 const $ = id => document.getElementById(id);
 
@@ -15,7 +14,7 @@ export function initBinder() {
     return `<li><span class="when">${r[1]}</span><div><b>${where}</b><span class="rev">${r[0]}</span><p>${what}</p></div>${link}</li>`;
   }).join('');
   $('binder').innerHTML = `<div class="rings" aria-hidden="true">${'<i></i>'.repeat(5)}</div><ol>${rows}</ol>`;
-  if (PHONE) {
+  {
     const n = REVISIONS.length;
     $('binder').insertAdjacentHTML('afterend', `<div class="flipbook" id="flipbook" aria-hidden="true"><div class="rings">${'<i></i>'.repeat(5)}</div>${REVISIONS.map((r, k) => {
       const [where, what] = r[2].split(' · '), work = r[4] && SYSTEMS.find(s => s.id === r[4]);
@@ -25,7 +24,7 @@ export function initBinder() {
       return `<article class="page${r[3] ? ' last' : ''}" style="z-index:${n - k}"><div class="face front">${front}</div><div class="face back"></div></article>`;
     }).join('')}</div>`);
     $('flipbook').addEventListener('click', e => {
-      const a = e.target.closest('a[data-id]'); if (!a || e.button) return;
+      const a = e.target.closest('a[data-id]'); if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault(); nav.returnY = scrollY; nav.returnEl = a; openStage(a.dataset.id);
     });
   }

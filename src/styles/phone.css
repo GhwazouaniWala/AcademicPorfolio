@@ -1,8 +1,9 @@
 /* The calm phone version: the same site, with fewer things on a small screen. Loaded last, so it wins. */
 .m-only{display:none}
-/* phones, Experience: the turning pages; the one-page sheet is the still version (motion off) */
+/* Experience: the turning pages; the one-page sheet is the still version (motion off) */
 .flipbook{display:none}
 .mo .flipbook{display:block;position:relative;height:min(56svh,420px);margin-left:26px;perspective:1700px;transform-style:preserve-3d;pointer-events:none}
+html:not(.phone).mo .flipbook{height:min(48vh,380px);max-width:660px;margin-left:38px} /* laptops: the binder as it was before the phone pass */
 .mo .flipbook~.binder,.mo .binder:has(~.flipbook){display:none}
 .flipbook .page{pointer-events:auto} /* the pages lie just behind the binder's own plane, which would catch their clicks */
 .flipbook .rings{position:absolute;left:-30px;top:9%;bottom:9%;display:flex;flex-direction:column;justify-content:space-between;z-index:300}

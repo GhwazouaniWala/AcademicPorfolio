@@ -11,7 +11,7 @@ ScrollTrigger.clearScrollMemory('manual'); // else each refresh hands scroll res
 const root = document.documentElement, $ = id => document.getElementById(id), on = () => root.classList.contains('mo');
 const fine = matchMedia('(pointer:fine)').matches;
 const CSS_VIEW = CSS.supports('animation-timeline: view()'); // scroll-driven CSS animations (Baseline since Firefox 159)
-let ctx = null, gallery = null;
+let ctx = null, gallery = null, binderST = null;
 const dollied = []; // sections moved by the camera transitions (styles reset when motion turns off)
 
 /* ---------- pointer-driven bits ---------- */
@@ -28,6 +28,12 @@ function wirePointer() {
     gsap.set(p, { transformPerspective: 1100 });
     p.addEventListener('pointermove', e => { if (!on()) return; const r = p.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 7); rx(-((e.clientY - r.top) / r.height - .5) * 6); });
     p.addEventListener('pointerleave', () => { rx(0); ry(0); });
+  });
+  // binder (laptops): a click on a page turns to the next one (phones turn them by scrolling only)
+  if (!PHONE) $('flipbook').addEventListener('click', e => {
+    if (!binderST || e.target.closest('a')) return;
+    const n = document.querySelectorAll('#flipbook .page').length - 1, k = Math.min(n, Math.floor(binderST.progress * n + .001) + 1);
+    scrollTo({ top: binderST.start + (binderST.end - binderST.start) * k / n, behavior: 'smooth' });
   });
 }
 
@@ -75,12 +81,13 @@ function build() {
     // roles: the badges drop from the rail on their lanyards, one after the other, and bounce to a stop
     gsap.from('#badges .bd-drop', { y: -620, duration: 1.7, stagger: .13, ease: 'elastic.out(.75,.62)', clearProps: 'transform', scrollTrigger: { trigger: '#badges', start: 'top 72%' } });
 
-    // phones · Experience: the binder's pages turn one by one with the scroll (laptops: everything on one sheet)
+    // 06 · Experience: the binder's pages turn one by one with the scroll (motion off: everything on one sheet)
     const pages = gsap.utils.toArray('#flipbook .page');
     if (pages.length) {
       pages.forEach((p, i) => gsap.set(p, { z: -i * .8 })); // first page on top in the 3D stack
-      const bt = gsap.timeline({ scrollTrigger: { trigger: '#revs', start: top, end: `+=${pages.length * 45}%`, scrub: .5, pin: true } });
+      const bt = gsap.timeline({ scrollTrigger: { trigger: '#revs', start: top, end: `+=${pages.length * (PHONE ? 45 : 40)}%`, scrub: .5, pin: true } });
       pages.slice(0, -1).forEach((p, i) => bt.to(p, { rotateY: -176, duration: 1, ease: 'power1.inOut' }, i));
+      binderST = bt.scrollTrigger;
     }
 
     // 08 · the closing headline slides in across the portrait as the section arrives (its two copies move as one, so the
@@ -98,7 +105,8 @@ function build() {
     // a blur filter on a whole section repaints it every frame, which is what made scrolling stutter).
     // The section's 3D views fade with it (gl/stage.js reads section._fade). Created after every pin above, so the
     // pins' extra scroll is already counted when these are measured.
-    gsap.utils.toArray('main > .sheet').filter(s => !['s01', 'work', 'about', 'teardown'].includes(s.id)).forEach(sec => {
+    // (the binder's section is pinned, so on laptops it keeps clear of the camera moves; phones never move whole sections)
+    gsap.utils.toArray('main > .sheet').filter(s => !['s01', 'work', 'about', 'teardown', ...(PHONE ? [] : ['revs'])].includes(s.id)).forEach(sec => {
       // phones scroll on their own thread: moving whole sections from script on every frame lags behind it and shakes.
       // There, each block makes one short move as it arrives, and then it is left alone.
       if (PHONE) { if (!['more', 'roles', 'signoff'].includes(sec.id)) [...sec.children].slice(1).forEach(c => gsap.from(c, { y: 44, duration: .9, ease: 'power3.out', clearProps: 'transform', scrollTrigger: { trigger: c, start: 'top 96%', once: true } })); return; }
@@ -133,7 +141,7 @@ function build() {
 function unbuild() {
   if (ctx) ctx.revert();
   dollied.splice(0).forEach(({ sec: s }) => { s.style.transform = s.style.opacity = ''; s._fade = 1; s.classList.remove('dolly'); });
-  gallery.arrive(1); ctx = null; gallery.unbuild(); root.classList.remove('mo');
+  gallery.arrive(1); ctx = null; binderST = null; gallery.unbuild(); root.classList.remove('mo');
   $('brand').textContent = 'WG';
 }
 
